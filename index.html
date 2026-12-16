@@ -964,7 +964,7 @@ db.auth.onAuthStateChange((event, session) => {
     setupFounderDashboard(session.user);
   }
 
- if ((event === "SIGNED_IN" || event === "INITIAL_SESSION") && session?.user) { {
+if (event === "SIGNED_IN" && session?.user) { {
     activeUserId = null;
     currentHealthLog = null;
 

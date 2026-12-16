@@ -785,19 +785,194 @@ async function initialiseApp() {
 }
 
 /* HANDLE AUTH CHANGES */
+
+async function setupFounderDashboard(user) {
+  const { data, error } = await db
+    .from("app_founders")
+    .select("user_id")
+    .eq("user_id", user.id)
+    .maybeSingle();
+
+  if (error || !data) return;
+  if (document.getElementById("founderDashboard")) return;
+
+  const box = document.createElement("section");
+  box.id = "founderDashboard";
+  box.style.cssText = `
+    margin:20px 0;
+    padding:20px;
+    border-radius:16px;
+    background:#f1eaff;
+    color:#30204a;
+  `;
+
+  box.innerHTML = `
+    <h2>Founder Dashboard</h2>
+    <p>Your private Aura Vitality overview.</p>
+    <button id="loadFounderStats"
+      style="padding:12px 18px;border:0;border-radius:10px;
+      background:#7550a8;color:white;">
+      Refresh Statistics
+    </button>
+    <div id="founderStats" style="margin-top:18px;">
+      Your statistics will appear here.
+    </div>
+    <h3 style="margin-top:25px;">User Growth — Last 14 Days</h3>
+    <div style="background:white;padding:12px;border-radius:12px;">
+      <canvas id="founderGrowthChart"
+        style="width:100%;height:230px;"></canvas>
+    </div>
+  `;
+
+  $("dashboard").appendChild(box);
+
+  document.getElementById("loadFounderStats").onclick = loadFounderData;
+
+  async function loadFounderData() {
+    const output = document.getElementById("founderStats");
+    output.textContent = "Loading statistics...";
+
+    const [statsResult, growthResult] = await Promise.all([
+      db.rpc("get_founder_stats"),
+      db.rpc("get_founder_growth")
+    ]);
+
+    if (statsResult.error || growthResult.error) {
+      output.textContent = "Could not load statistics. Please try again.";
+      return;
+    }
+
+    const stats = Array.isArray(statsResult.data)
+      ? statsResult.data[0]
+      : statsResult.data;
+
+    if (!stats) {
+      output.textContent = "No statistics available yet.";
+      return;
+    }
+
+    output.innerHTML = `
+      <p><strong>Total registered users:</strong> ${stats.total_users}</p>
+      <p><strong>New users (7 days):</strong> ${stats.new_users_7d}</p>
+      <p><strong>Total check-ins:</strong> ${stats.total_checkins}</p>
+      <p><strong>Active users today:</strong> ${stats.active_users_today}</p>
+      <p><strong>Health tracker logs today:</strong> ${stats.health_logs_today}</p>
+    `;
+
+    drawFounderGrowth(growthResult.data || []);
+  }
+
+  function drawFounderGrowth(rows) {
+    const canvas = document.getElementById("founderGrowthChart");
+    if (!canvas) return;
+
+    const width = canvas.clientWidth || 320;
+    const height = 230;
+    const ratio = window.devicePixelRatio || 1;
+
+    canvas.width = width * ratio;
+    canvas.height = height * ratio;
+
+    const ctx = canvas.getContext("2d");
+    ctx.scale(ratio, ratio);
+    ctx.clearRect(0, 0, width, height);
+
+    const padding = { top: 20, right: 15, bottom: 38, left: 30 };
+    const chartWidth = width - padding.left - padding.right;
+    const chartHeight = height - padding.top - padding.bottom;
+
+    const values = rows.map(row => Number(row.new_users) || 0);
+    const maxValue = Math.max(1, ...values);
+
+    ctx.font = "11px Arial";
+    ctx.textAlign = "right";
+    ctx.fillStyle = "#756b85";
+    ctx.strokeStyle = "#e6def0";
+    ctx.lineWidth = 1;
+
+    for (let i = 0; i <= 4; i++) {
+      const y = padding.top + chartHeight * i / 4;
+      const value = Math.ceil(maxValue * (4 - i) / 4);
+
+      ctx.beginPath();
+      ctx.moveTo(padding.left, y);
+      ctx.lineTo(width - padding.right, y);
+      ctx.stroke();
+      ctx.fillText(String(value), padding.left - 7, y + 4);
+    }
+
+    const points = values.map((value, i) => ({
+      x: padding.left + (values.length <= 1 ? 0 :
+        chartWidth * i / (values.length - 1)),
+      y: padding.top + chartHeight -
+        (value / maxValue) * chartHeight
+    }));
+
+    if (points.length) {
+      ctx.beginPath();
+      points.forEach((point, i) => {
+        if (i === 0) ctx.moveTo(point.x, point.y);
+        else ctx.lineTo(point.x, point.y);
+      });
+
+      ctx.strokeStyle = "#7550a8";
+      ctx.lineWidth = 3;
+      ctx.stroke();
+
+      points.forEach((point, i) => {
+        ctx.beginPath();
+        ctx.arc(point.x, point.y, 4, 0, Math.PI * 2);
+        ctx.fillStyle = "#7550a8";
+        ctx.fill();
+
+        if (i % 2 === 0 || i === points.length - 1) {
+          ctx.fillStyle = "#514263";
+          ctx.textAlign = "center";
+          ctx.fillText(
+            String(values[i]),
+            point.x,
+            Math.max(12, point.y - 10)
+          );
+        }
+      });
+
+      ctx.fillStyle = "#756b85";
+      ctx.font = "10px Arial";
+      ctx.textAlign = "center";
+
+      rows.forEach((row, i) => {
+        if (i % 2 === 0 || i === rows.length - 1) {
+          ctx.fillText(
+            String(row.signup_date).slice(5),
+            points[i].x,
+            height - 12
+          );
+        }
+      });
+    }
+  }
+
+  await loadFounderData();
+}
+
 db.auth.onAuthStateChange((event, session) => {
   if (event === "SIGNED_IN" && session?.user) {
     if (activeUserId !== session.user.id) {
       openDashboard(session.user);
     }
+
+    setupFounderDashboard(session.user);
   }
 
   if (event === "SIGNED_OUT") {
     activeUserId = null;
     currentHealthLog = null;
+
     $("dashboard").classList.add("hidden");
     $("authSection").classList.remove("hidden");
     $("logoutBtn").classList.add("hidden");
+
+    document.getElementById("founderDashboard")?.remove();
   }
 });
 
@@ -805,3 +980,4 @@ initialiseApp();
 </script>
 </body>
 </html>
+

@@ -955,7 +955,6 @@ async function setupFounderDashboard(user) {
   await loadFounderData();
 }
 
-
 db.auth.onAuthStateChange((event, session) => {
   if (event === "SIGNED_IN" && session?.user) {
     if (activeUserId !== session.user.id) {

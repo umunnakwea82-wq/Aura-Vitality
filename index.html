@@ -1,0 +1,991 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#7950a8">
+<title>Aura Vitality</title>
+
+<link rel="manifest" href="./manifest.json">
+<link rel="icon" href="./icons/icon.svg" type="image/svg+xml">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+<style>
+:root {
+--purple:#7956d8;
+--light:#f3edff;
+--pink:#f9dce9;
+--ink:#302744;
+--muted:#827a91;
+--white:#fff;
+--bg:#faf8fd;
+--border:#eee8f5;
+}
+
+* {box-sizing:border-box}
+
+body {
+margin:0;
+background:var(--bg);
+color:var(--ink);
+font-family:Arial,sans-serif;
+padding-bottom:88px;
+}
+
+button,input,textarea,select {font:inherit}
+
+button {
+border:0;
+border-radius:12px;
+padding:13px 18px;
+background:var(--purple);
+color:white;
+font-weight:700;
+cursor:pointer;
+}
+
+button:disabled {opacity:.6;cursor:wait}
+
+.container {width:min(94%,900px);margin:auto}
+
+header {
+display:flex;
+justify-content:space-between;
+align-items:center;
+padding:18px 0;
+}
+
+.logo {font-size:23px;font-weight:800;color:var(--purple)}
+.logo span {color:#e89abb}
+
+.secondary {background:var(--light);color:var(--purple)}
+.logout {background:#fff0f5;color:#a74d76}
+
+.hero {
+padding:32px 25px;
+border-radius:24px;
+background:linear-gradient(130deg,#eee7ff,#ffeaf2);
+margin:10px 0 22px;
+}
+
+.hero h1 {font-size:clamp(27px,5vw,39px);margin:0 0 12px}
+.hero p {line-height:1.6;color:#655b78;margin:0}
+
+.card {
+background:white;
+border-radius:20px;
+padding:22px;
+margin-bottom:18px;
+box-shadow:0 5px 22px #33204b0b;
+}
+
+h2 {font-size:19px;margin-top:0}
+h3 {font-size:16px}
+.muted {color:var(--muted);font-size:14px;line-height:1.5}
+
+input,textarea,select {
+display:block;
+width:100%;
+padding:14px;
+border:1px solid var(--border);
+border-radius:12px;
+margin:8px 0 16px;
+outline:none;
+background:white;
+color:var(--ink);
+}
+
+input:focus,textarea:focus,select:focus {border-color:var(--purple)}
+label {font-size:13px;font-weight:700}
+
+.tabs {display:flex;gap:10px;margin:20px 0}
+.tabs button {flex:1}
+.tabs .inactive {background:#f0edf5;color:var(--muted)}
+
+.grid {display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+
+.stat {
+background:#faf8ff;
+border-radius:16px;
+padding:18px 8px;
+text-align:center;
+}
+
+.stat strong {
+display:block;
+color:var(--purple);
+font-size:30px;
+margin-bottom:7px;
+}
+
+.stat span {font-size:12px;color:var(--muted)}
+
+.moods {
+display:grid;
+grid-template-columns:repeat(5,1fr);
+gap:8px;
+margin:15px 0;
+}
+
+.mood {
+background:#f7f3ff;
+color:var(--ink);
+border:2px solid transparent;
+padding:12px 3px;
+font-size:12px;
+}
+
+.mood span {display:block;font-size:24px;margin-bottom:6px}
+.mood.selected {border-color:var(--purple);background:var(--light)}
+
+.message {
+margin-top:14px;
+padding:12px;
+border-radius:12px;
+background:var(--light);
+color:var(--purple);
+font-size:14px;
+line-height:1.5;
+}
+
+.message.error {background:#fff0f0;color:#a43c3c}
+
+.achievement,.activity {
+display:flex;
+align-items:center;
+gap:12px;
+padding:13px 0;
+border-bottom:1px solid var(--border);
+}
+
+.achievement:last-child,.activity:last-child {border:0}
+
+.achievement-icon {
+width:44px;
+height:44px;
+display:grid;
+place-items:center;
+background:var(--light);
+border-radius:14px;
+font-size:22px;
+flex-shrink:0;
+}
+
+.activity {display:block;font-size:14px;line-height:1.5}
+
+.health-grid {
+display:grid;
+grid-template-columns:repeat(2,1fr);
+gap:12px;
+}
+
+.health-tile {background:#faf8ff;padding:15px;border-radius:15px}
+.health-tile strong {display:block;color:var(--purple);font-size:21px;margin:8px 0}
+.health-tile span {font-size:12px;color:var(--muted)}
+
+.water-row {
+display:flex;
+align-items:center;
+justify-content:space-between;
+gap:12px;
+flex-wrap:wrap;
+}
+
+.hidden {display:none!important}
+
+footer {
+text-align:center;
+padding:28px 10px;
+color:var(--muted);
+font-size:13px;
+}
+
+.page {display:none}
+.page.active {display:block}
+
+.page-heading {margin:18px 2px}
+.page-heading h2 {font-size:23px;margin-bottom:6px}
+
+.bottom-nav {
+position:fixed;
+z-index:50;
+bottom:0;
+left:0;
+right:0;
+background:rgba(255,255,255,.97);
+border-top:1px solid var(--border);
+display:flex;
+justify-content:space-around;
+padding:9px max(6px,env(safe-area-inset-right)) calc(9px + env(safe-area-inset-bottom));
+box-shadow:0 -5px 20px #33204b0c;
+}
+
+.nav-btn {
+background:transparent;
+color:var(--muted);
+padding:7px 4px;
+min-width:0;
+flex:1;
+border-radius:12px;
+font-size:11px;
+display:flex;
+flex-direction:column;
+align-items:center;
+gap:4px;
+}
+
+.nav-btn .nav-icon {font-size:20px}
+.nav-btn.active {background:var(--light);color:var(--purple)}
+
+.learn-item {padding:15px 0;border-bottom:1px solid var(--border)}
+.learn-item:last-child {border:0}
+
+.profile-line {padding:13px 0;border-bottom:1px solid var(--border);font-size:14px}
+.profile-line:last-child {border:0}
+
+@media(min-width:700px) {
+.bottom-nav {
+left:50%;
+right:auto;
+transform:translateX(-50%);
+width:min(520px,90%);
+bottom:14px;
+border:1px solid var(--border);
+border-radius:18px;
+padding:8px;
+box-shadow:0 8px 30px #33204b18;
+}
+.page-heading {margin-top:24px}
+}
+
+@media(max-width:550px) {
+.grid {grid-template-columns:repeat(2,1fr)}
+.stat:last-child {grid-column:span 2}
+.moods {grid-template-columns:repeat(3,1fr)}
+.hero {padding:26px 20px}
+.card {padding:19px}
+}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+<header>
+<div class="logo">Aura <span>Vitality</span> ✨</div>
+<button id="logoutBtn" class="logout hidden" type="button">Log out</button>
+</header>
+
+<main>
+
+<section id="authSection">
+
+<div class="hero">
+<h1>Your wellbeing matters. 💜</h1>
+<p>A little progress every day. Celebrate your growth, check in with yourself and move at your own pace.</p>
+</div>
+
+<div class="card">
+<h2>Welcome to Aura Vitality</h2>
+<p class="muted">Your personal space for daily wellbeing and progress.</p>
+
+<div class="tabs">
+<button id="loginTab" type="button">Login</button>
+<button id="signupTab" class="inactive" type="button">Create account</button>
+</div>
+
+<form id="authForm">
+
+<div id="signupFields" class="hidden">
+<label for="fullName">Full name</label>
+<input id="fullName" type="text" placeholder="Your full name">
+
+<label for="username">Username</label>
+<input id="username" type="text" placeholder="Choose a username">
+</div>
+
+<label for="email">Email address</label>
+<input id="email" type="email" required placeholder="you@example.com">
+
+<label for="password">Password</label>
+<input id="password" type="password" required minlength="6" placeholder="Your password">
+
+<button id="authButton" type="submit" style="width:100%">Login</button>
+</form>
+
+<div id="authMessage" aria-live="polite"></div>
+</div>
+</section>
+
+<section id="dashboard" class="hidden">
+
+<section class="page active" id="page-home">
+
+<div class="hero">
+<h1 id="welcomeTitle">Welcome back! 🌸</h1>
+<p>Your journey is yours. Every little step counts.</p>
+</div>
+
+<div class="card">
+<h2>Your progress 🌱</h2>
+<div class="grid">
+<div class="stat"><strong id="currentStreak">0</strong><span>Current streak</span></div>
+<div class="stat"><strong id="longestStreak">0</strong><span>Longest streak</span></div>
+<div class="stat"><strong id="achievementCount">0</strong><span>Achievements</span></div>
+</div>
+<p class="muted">Taking a break is okay. Your wellbeing matters more than a streak.</p>
+</div>
+
+<div class="card">
+<h2>A small reminder 💜</h2>
+<p class="muted">You don't have to do everything today. Choose one small, kind step for yourself.</p>
+<button class="secondary" type="button" data-go="wellness">Open wellness</button>
+</div>
+
+</section>
+
+<section class="page" id="page-wellness">
+
+<div class="page-heading">
+<h2>Your Wellness 💜</h2>
+<p class="muted">Keep a personal record of your daily wellbeing.</p>
+</div>
+
+<div class="card">
+<h2>Your Health Dashboard</h2>
+<p class="muted">These records are for personal tracking, not diagnosis.</p>
+
+<div class="health-grid">
+<div class="health-tile"><span>Blood pressure</span><strong id="displayBP">—</strong><span>mmHg</span></div>
+<div class="health-tile"><span>Blood glucose</span><strong id="displayGlucose">—</strong><span id="displayGlucoseUnit">mg/dL</span></div>
+<div class="health-tile"><span>Pulse / heart rate</span><strong id="displayPulse">—</strong><span>beats per minute</span></div>
+<div class="health-tile"><span>Water intake</span><strong id="displayWater">0 ml</strong><span>Today's recorded total</span></div>
+</div>
+
+<p class="muted" id="healthDate"></p>
+
+<h3>Record your readings</h3>
+
+<label for="systolicBP">Blood pressure — upper number (mmHg)</label>
+<input id="systolicBP" type="number" min="1" placeholder="e.g. 120">
+
+<label for="diastolicBP">Blood pressure — lower number (mmHg)</label>
+<input id="diastolicBP" type="number" min="1" placeholder="e.g. 80">
+
+<label for="glucoseValue">Blood glucose</label>
+<input id="glucoseValue" type="number" min="0" step="0.01" placeholder="Enter reading">
+
+<label for="glucoseUnit">Glucose unit</label>
+<select id="glucoseUnit">
+<option value="mg/dL">mg/dL</option>
+<option value="mmol/L">mmol/L</option>
+</select>
+
+<label for="pulseBpm">Pulse / heart rate (beats per minute)</label>
+<input id="pulseBpm" type="number" min="1" placeholder="Enter reading">
+
+<button id="saveHealth" type="button" style="width:100%">Save health readings</button>
+<div id="healthMessage" aria-live="polite"></div>
+
+<hr style="border:0;border-top:1px solid #eee8f5;margin:22px 0">
+
+<div class="water-row">
+<div>
+<h3 style="margin-bottom:5px">Water tracker 💧</h3>
+<p class="muted" style="margin-top:0">Add water as you drink throughout the day.</p>
+</div>
+<button type="button" class="secondary" id="addWater">+ Add 250 ml</button>
+</div>
+
+<div id="waterMessage" aria-live="polite"></div>
+</div>
+
+<div class="card">
+<h2>How are you feeling today? 💗</h2>
+<p class="muted">Choose the mood that best describes your day.</p>
+
+<div class="moods">
+<button type="button" class="mood" data-mood="Happy"><span>😊</span>Happy</button>
+<button type="button" class="mood" data-mood="Calm"><span>😌</span>Calm</button>
+<button type="button" class="mood" data-mood="Okay"><span>🙂</span>Okay</button>
+<button type="button" class="mood" data-mood="Tired"><span>😴</span>Tired</button>
+<button type="button" class="mood" data-mood="Stressed"><span>😟</span>Stressed</button>
+</div>
+
+<label for="checkinNote">Your note (optional)</label>
+<textarea id="checkinNote" rows="3" maxlength="500" placeholder="Write a little about your day..."></textarea>
+
+<button id="checkinButton" type="button" style="width:100%">Save today's check-in</button>
+<div id="checkinMessage" aria-live="polite"></div>
+</div>
+
+</section>
+
+<section class="page" id="page-learn">
+
+<div class="page-heading">
+<h2>Learn 🌷</h2>
+<p class="muted">Simple reminders to support everyday wellbeing.</p>
+</div>
+
+<div class="card">
+<div class="learn-item">
+<h3>💧 Hydration</h3>
+<p class="muted">Drink regularly throughout the day. Your needs can vary with activity, weather and health.</p>
+</div>
+
+<div class="learn-item">
+<h3>🌙 Rest</h3>
+<p class="muted">A steady sleep routine and time to unwind can support your energy and concentration.</p>
+</div>
+
+<div class="learn-item">
+<h3>🧠 Emotional wellbeing</h3>
+<p class="muted">Naming how you feel can help you notice what support or rest you might need. It is okay to talk to someone you trust.</p>
+</div>
+
+<div class="learn-item">
+<h3>🩺 Health records</h3>
+<p class="muted">Personal readings can help you keep track over time, but they do not diagnose a condition. Ask a qualified health professional if you are concerned about a reading.</p>
+</div>
+</div>
+
+</section>
+
+<section class="page" id="page-progress">
+
+<div class="page-heading">
+<h2>Your Progress 🏆</h2>
+<p class="muted">Notice the small steps you've taken.</p>
+</div>
+
+<div class="card">
+<h2>Your streaks 🌱</h2>
+<div class="grid">
+<div class="stat"><strong id="progressCurrentStreak">0</strong><span>Current streak</span></div>
+<div class="stat"><strong id="progressLongestStreak">0</strong><span>Longest streak</span></div>
+<div class="stat"><strong id="progressAchievementCount">0</strong><span>Achievements</span></div>
+</div>
+</div>
+
+<div class="card">
+<h2>Your achievements</h2>
+<div id="achievementsList"><p class="muted">Loading achievements...</p></div>
+</div>
+
+<div class="card">
+<h2>Recent activity ✨</h2>
+<div id="activityList"><p class="muted">Loading activity...</p></div>
+</div>
+
+</section>
+
+<section class="page" id="page-profile">
+
+<div class="page-heading">
+<h2>Your Profile 🌸</h2>
+<p class="muted">Your Aura Vitality account.</p>
+</div>
+
+<div class="card">
+<h2>Account information</h2>
+
+<div class="profile-line">
+<strong>Name</strong>
+<div class="muted" id="profileName">—</div>
+</div>
+
+<div class="profile-line">
+<strong>Email</strong>
+<div class="muted" id="profileEmail">—</div>
+</div>
+
+<p class="muted">Your account is protected by Supabase authentication. Log out when using a shared device.</p>
+
+<button id="profileLogout" class="logout" type="button" style="width:100%">Log out</button>
+</div>
+
+</section>
+</section>
+</main>
+
+<footer>Made with care 💜 · Aura Vitality</footer>
+</div>
+
+<nav id="bottomNav" class="bottom-nav hidden" aria-label="Main navigation">
+<button class="nav-btn active" type="button" data-page="home"><span class="nav-icon">⌂</span>Home</button>
+<button class="nav-btn" type="button" data-page="wellness"><span class="nav-icon">♡</span>Wellness</button>
+<button class="nav-btn" type="button" data-page="learn"><span class="nav-icon">✧</span>Learn</button>
+<button class="nav-btn" type="button" data-page="progress"><span class="nav-icon">🏆</span>Progress</button>
+<button class="nav-btn" type="button" data-page="profile"><span class="nav-icon">○</span>Profile</button>
+</nav>
+
+<script>
+"use strict";
+
+const SUPABASE_URL = "https://slsbgtpwfbjcirfyenzz.supabase.co";
+const SUPABASE_KEY = "sb_publishable_fnQEjGIr6m5iZuZ98EhFgw_elKdbEdg";
+
+const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+
+const $ = id => document.getElementById(id);
+
+let authMode = "login";
+let selectedMood = "";
+let activeUserId = null;
+let currentHealthLog = null;
+let activeUser = null;
+
+function message(id, text, error = false) {
+  const el = $(id);
+  el.textContent = text;
+  el.className = text ? "message" + (error ? " error" : "") : "";
+}
+
+function safe(v) {
+  return String(v ?? "").replace(/[&<>"']/g, c => ({
+    "&": "&amp;",
+    "<": "&lt;",
+    ">": "&gt;",
+    '"': "&quot;",
+    "'": "&#039;"
+  }[c]));
+}
+
+function todayString() {
+  const d = new Date();
+  return [
+    d.getFullYear(),
+    String(d.getMonth() + 1).padStart(2, "0"),
+    String(d.getDate()).padStart(2, "0")
+  ].join("-");
+}
+
+function showPage(name) {
+  document.querySelectorAll(".page").forEach(p =>
+    p.classList.toggle("active", p.id === "page-" + name)
+  );
+
+  document.querySelectorAll(".nav-btn").forEach(b =>
+    b.classList.toggle("active", b.dataset.page === name)
+  );
+
+  window.scrollTo({ top: 0, behavior: "smooth" });
+}
+
+document.querySelectorAll(".nav-btn").forEach(b =>
+  b.addEventListener("click", () => showPage(b.dataset.page))
+);
+
+document.querySelectorAll("[data-go]").forEach(b =>
+  b.addEventListener("click", () => showPage(b.dataset.go))
+);
+
+function setAuthMode(mode) {
+  authMode = mode;
+  $("signupFields").classList.toggle("hidden", mode !== "signup");
+  $("authButton").textContent = mode === "signup" ? "Create my account" : "Login";
+  $("loginTab").classList.toggle("inactive", mode !== "login");
+  $("signupTab").classList.toggle("inactive", mode !== "signup");
+  message("authMessage", "");
+}
+
+$("loginTab").addEventListener("click", () => setAuthMode("login"));
+$("signupTab").addEventListener("click", () => setAuthMode("signup"));
+
+$("authForm").addEventListener("submit", async e => {
+  e.preventDefault();
+
+  const btn = $("authButton");
+  const email = $("email").value.trim();
+  const password = $("password").value;
+
+  btn.disabled = true;
+  btn.textContent = "Please wait...";
+  message("authMessage", "");
+
+  try {
+    if (authMode === "signup") {
+      const fullName = $("fullName").value.trim();
+      const username = $("username").value.trim().toLowerCase();
+
+      if (!fullName) throw Error("Please enter your full name.");
+
+      if (!/^[a-z0-9_]{3,30}$/.test(username)) {
+        throw Error("Username must be 3–30 characters using letters, numbers or underscores.");
+      }
+
+      const { data, error } = await db.auth.signUp({
+        email,
+        password,
+        options: {
+          data: { full_name: fullName, username },
+          emailRedirectTo: location.origin + location.pathname
+        }
+      });
+
+      if (error) throw error;
+
+      if (data.session && data.user) {
+        await openDashboard(data.user);
+      } else {
+        message("authMessage", "Your account has been created! Check your email for the confirmation link, then return and log in.");
+      }
+    } else {
+      const { data, error } = await db.auth.signInWithPassword({ email, password });
+
+      if (error) throw error;
+      if (!data.user) throw Error("Login could not be completed.");
+
+      await openDashboard(data.user);
+    }
+  } catch (err) {
+    message("authMessage", err.message || "Something went wrong. Please try again.", true);
+  } finally {
+    btn.disabled = false;
+    btn.textContent = authMode === "signup" ? "Create my account" : "Login";
+  }
+});
+
+async function openDashboard(user) {
+  if (!user) return;
+
+  if (activeUserId === user.id && !$("dashboard").classList.contains("hidden")) return;
+
+  activeUser = user;
+  activeUserId = user.id;
+
+  $("authSection").classList.add("hidden");
+  $("dashboard").classList.remove("hidden");
+  $("logoutBtn").classList.remove("hidden");
+  $("bottomNav").classList.remove("hidden");
+
+  const name = user.user_metadata?.full_name || user.user_metadata?.username || "there";
+
+  $("welcomeTitle").textContent = `Welcome, ${name}! 🌸`;
+  $("profileName").textContent = name;
+  $("profileEmail").textContent = user.email || "—";
+
+  showPage("home");
+
+  await Promise.allSettled([
+    loadDashboard(user.id),
+    loadHealthLog(user.id)
+  ]);
+}
+
+async function loadDashboard(userId) {
+  try {
+    const [s, a, r] = await Promise.all([
+      db.from("streaks").select("current_streak,longest_streak").eq("user_id", userId).maybeSingle(),
+      db.from("user_achievements").select("achievement_id,unlocked_at,achievements(name,description,icon,milestone)").eq("user_id", userId).order("unlocked_at", { ascending: false }),
+      db.from("activities").select("description,created_at").eq("user_id", userId).order("created_at", { ascending: false }).limit(8)
+    ]);
+
+    if (s.error) throw s.error;
+    if (a.error) throw a.error;
+    if (r.error) throw r.error;
+
+    const streak = s.data || {};
+    const achievements = a.data || [];
+    const activities = r.data || [];
+
+    ["currentStreak", "progressCurrentStreak"].forEach(id =>
+      $(id).textContent = streak.current_streak ?? 0
+    );
+
+    ["longestStreak", "progressLongestStreak"].forEach(id =>
+      $(id).textContent = streak.longest_streak ?? 0
+    );
+
+    ["achievementCount", "progressAchievementCount"].forEach(id =>
+      $(id).textContent = achievements.length
+    );
+
+    $("achievementsList").innerHTML = achievements.length
+      ? achievements.map(item => {
+          const x = item.achievements || {};
+          return `<div class="achievement"><div class="achievement-icon">${safe(x.icon || "🏅")}</div><div><strong>${safe(x.name || "Achievement")}</strong><div class="muted">${safe(x.description || "")}</div></div></div>`;
+        }).join("")
+      : '<p class="muted">Your first achievement is waiting for you. Keep taking small steps!</p>';
+
+    $("activityList").innerHTML = activities.length
+      ? activities.map(x => `<div class="activity">✨ ${safe(x.description)}<div class="muted">${new Date(x.created_at).toLocaleString()}</div></div>`).join("")
+      : '<p class="muted">Your recent activity will appear here.</p>';
+
+  } catch (err) {
+    console.error("Dashboard load:", err);
+    $("activityList").textContent = "Some progress information could not load. Please refresh.";
+  }
+}
+
+function renderHealthLog(log) {
+  currentHealthLog = log || null;
+
+  $("healthDate").textContent = "Records for " + new Date().toLocaleDateString();
+
+  $("displayBP").textContent =
+    log && log.systolic_bp != null && log.diastolic_bp != null
+      ? `${log.systolic_bp}/${log.diastolic_bp}` : "—";
+
+  $("displayGlucose").textContent =
+    log && log.glucose_value != null ? log.glucose_value : "—";
+
+  $("displayGlucoseUnit").textContent = log?.glucose_unit || "mg/dL";
+  $("displayPulse").textContent = log && log.pulse_bpm != null ? log.pulse_bpm : "—";
+  $("displayWater").textContent = `${log?.water_ml || 0} ml`;
+
+  $("systolicBP").value = log?.systolic_bp ?? "";
+  $("diastolicBP").value = log?.diastolic_bp ?? "";
+  $("glucoseValue").value = log?.glucose_value ?? "";
+  $("glucoseUnit").value = log?.glucose_unit || "mg/dL";
+  $("pulseBpm").value = log?.pulse_bpm ?? "";
+}
+
+async function loadHealthLog(userId) {
+  message("healthMessage", "");
+
+  const { data, error } = await db
+    .from("daily_health_logs")
+    .select("*")
+    .eq("user_id", userId)
+    .eq("log_date", todayString())
+    .maybeSingle();
+
+  if (error) {
+    console.error("Health log:", error);
+    message("healthMessage", "Could not load today's health records. Please try refreshing.", true);
+    return;
+  }
+
+  renderHealthLog(data);
+}
+
+function optionalNumber(id) {
+  const v = $(id).value.trim();
+  return v === "" ? null : Number(v);
+}
+
+async function saveHealthRecord(waterAmount) {
+  if (!activeUserId) throw Error("Please log in again.");
+
+  const systolic = optionalNumber("systolicBP");
+  const diastolic = optionalNumber("diastolicBP");
+  const glucose = optionalNumber("glucoseValue");
+  const pulse = optionalNumber("pulseBpm");
+
+  if ((systolic === null) !== (diastolic === null)) {
+    throw Error("Enter both blood pressure numbers, or leave both blank.");
+  }
+
+  for (const [name, v] of [
+    ["Blood pressure", systolic],
+    ["Blood pressure", diastolic],
+    ["Blood glucose", glucose],
+    ["Pulse", pulse]
+  ]) {
+    if (v !== null && (!Number.isFinite(v) || v <= 0)) {
+      throw Error(name + " must be a positive number.");
+    }
+  }
+
+  const record = {
+    user_id: activeUserId,
+    log_date: todayString(),
+    systolic_bp: systolic,
+    diastolic_bp: diastolic,
+    glucose_value: glucose,
+    glucose_unit: $("glucoseUnit").value,
+    pulse_bpm: pulse,
+    water_ml: waterAmount ?? currentHealthLog?.water_ml ?? 0
+  };
+
+  const { data, error } = await db
+    .from("daily_health_logs")
+    .upsert(record, { onConflict: "user_id,log_date" })
+    .select()
+    .single();
+
+  if (error) throw error;
+
+  renderHealthLog(data);
+  return data;
+}
+
+$("saveHealth").addEventListener("click", async () => {
+  const b = $("saveHealth");
+  b.disabled = true;
+  b.textContent = "Saving...";
+
+  try {
+    const has =
+      $("systolicBP").value.trim() ||
+      $("diastolicBP").value.trim() ||
+      $("glucoseValue").value.trim() ||
+      $("pulseBpm").value.trim();
+
+    if (!has && !currentHealthLog) {
+      throw Error("Enter at least one health reading first.");
+    }
+
+    await saveHealthRecord();
+    message("healthMessage", "Your health readings have been saved.");
+
+  } catch (err) {
+    message("healthMessage", err.message || "Could not save readings.", true);
+  } finally {
+    b.disabled = false;
+    b.textContent = "Save health readings";
+  }
+});
+
+$("addWater").addEventListener("click", async () => {
+  const b = $("addWater");
+  b.disabled = true;
+
+  try {
+    const total = (Number(currentHealthLog?.water_ml) || 0) + 250;
+    await saveHealthRecord(total);
+    message("waterMessage", "250 ml added. Your recorded total is " + total + " ml.");
+
+  } catch (err) {
+    message("waterMessage", err.message || "Could not update water intake.", true);
+  } finally {
+    b.disabled = false;
+  }
+});
+
+document.querySelectorAll(".mood").forEach(b => {
+  b.addEventListener("click", () => {
+    selectedMood = b.dataset.mood;
+
+    document.querySelectorAll(".mood").forEach(x =>
+      x.classList.toggle("selected", x === b)
+    );
+
+    message("checkinMessage", "");
+  });
+});
+
+$("checkinButton").addEventListener("click", async () => {
+  if (!activeUserId) {
+    message("checkinMessage", "Please log in again.", true);
+    return;
+  }
+
+  if (!selectedMood) {
+    message("checkinMessage", "Choose a mood before saving.", true);
+    return;
+  }
+
+  const b = $("checkinButton");
+  b.disabled = true;
+  b.textContent = "Saving...";
+
+  try {
+    const { error } = await db.from("mood_checkins").insert({
+      user_id: activeUserId,
+      mood: selectedMood,
+      note: $("checkinNote").value.trim(),
+      checkin_date: todayString()
+    });
+
+    if (error) throw error;
+
+    message("checkinMessage", "Your check-in has been saved. Thank you for checking in with yourself.");
+
+    $("checkinNote").value = "";
+
+    document.querySelectorAll(".mood").forEach(x =>
+      x.classList.remove("selected")
+    );
+
+    selectedMood = "";
+
+    await loadDashboard(activeUserId);
+
+  } catch (err) {
+    console.error("Mood check-in:", err);
+    message("checkinMessage", "Could not save your check-in. Please check that the mood_checkins table and its columns are set up in Supabase.", true);
+  } finally {
+    b.disabled = false;
+    b.textContent = "Save today's check-in";
+  }
+});
+
+async function logout() {
+  const { error } = await db.auth.signOut();
+
+  if (error) {
+    console.error(error);
+    alert("Could not log out. Please try again.");
+    return;
+  }
+
+  activeUserId = null;
+  activeUser = null;
+  currentHealthLog = null;
+
+  $("dashboard").classList.add("hidden");
+  $("authSection").classList.remove("hidden");
+  $("logoutBtn").classList.add("hidden");
+  $("bottomNav").classList.add("hidden");
+
+  setAuthMode("login");
+  window.scrollTo(0, 0);
+}
+
+$("logoutBtn").addEventListener("click", logout);
+$("profileLogout").addEventListener("click", logout);
+
+async function initialiseApp() {
+  try {
+    const { data, error } = await db.auth.getSession();
+
+    if (error) throw error;
+
+    if (data.session?.user) {
+      await openDashboard(data.session.user);
+    }
+
+  } catch (err) {
+    console.error("Session restore:", err);
+    message("authMessage", "Could not restore your session. Please log in.", true);
+  }
+
+  db.auth.onAuthStateChange((event, session) => {
+    if (event === "SIGNED_IN" && session?.user) {
+      openDashboard(session.user);
+    }
+
+    if (event === "SIGNED_OUT") {
+      activeUserId = null;
+      $("dashboard").classList.add("hidden");
+      $("authSection").classList.remove("hidden");
+      $("logoutBtn").classList.add("hidden");
+      $("bottomNav").classList.add("hidden");
+    }
+  });
+}
+
+initialiseApp();
+
+</script>
+
+<script>
+if ("serviceWorker" in navigator) {
+  window.addEventListener("load", () => {
+    navigator.serviceWorker.register("./sw.js")
+      .then(() => console.log("Aura Vitality PWA ready"))
+      .catch(error => console.error("PWA error:", error));
+  });
+}
+</script>
+
+</body>
+</html>

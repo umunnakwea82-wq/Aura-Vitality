@@ -110,7 +110,9 @@ $("logoutBtn").addEventListener("click",logout);$("profileLogout").addEventListe
 async function initialiseApp(){try{const {data,error}=await db.auth.getSession();if(error)throw error;if(data.session?.user)await openDashboard(data.session.user);}catch(err){console.error("Session restore:",err);message("authMessage","Could not restore your session. Please log in.",true)}
 db.auth.onAuthStateChange((event,session)=>{if(event==="SIGNED_IN"&&session?.user)openDashboard(session.user);if(event==="SIGNED_OUT"){activeUserId=null;$("dashboard").classList.add("hidden");$("authSection").classList.remove("hidden");$("logoutBtn").classList.add("hidden");$("bottomNav").classList.add("hidden")}})}
 initialiseApp();
-  <script>
+</script>
+
+<script>
 if ("serviceWorker" in navigator) {
   window.addEventListener("load", () => {
     navigator.serviceWorker.register("./sw.js")
@@ -119,6 +121,6 @@ if ("serviceWorker" in navigator) {
   });
 }
 </script>
-</script>
+
 </body>
 </html>

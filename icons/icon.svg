@@ -1,0 +1,58 @@
+
+<svg xmlns="http://www.w3.org/2000/svg"
+     viewBox="0 0 512 512">
+
+  <defs>
+    <linearGradient id="purple" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#a020d0"/>
+      <stop offset="100%" stop-color="#400078"/>
+    </linearGradient>
+    <linearGradient id="green" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#a8ed20"/>
+      <stop offset="100%" stop-color="#087c27"/>
+    </linearGradient>
+  </defs>
+
+  <rect width="512" height="512" rx="100" fill="#f8f5ff"/>
+
+  <circle cx="256" cy="220" r="175"
+          fill="none" stroke="#7920bb" stroke-width="10"/>
+
+  <path d="M256 75
+           C210 125 190 180 220 220
+           C180 205 135 240 145 290
+           C155 350 220 365 256 325
+           C292 365 357 350 367 290
+           C377 240 332 205 292 220
+           C322 180 302 125 256 75Z"
+        fill="url(#purple)"/>
+
+  <path d="M256 130 C240 190 240 230 256 270"
+        fill="none" stroke="#ffffff" stroke-width="5"/>
+
+  <path d="M120 310 Q165 270 220 320 Q180 390 120 310Z"
+        fill="url(#green)"/>
+
+  <path d="M392 310 Q347 270 292 320 Q332 390 392 310Z"
+        fill="url(#green)"/>
+
+  <path d="M256 270
+           C220 235 175 280 205 315
+           L256 365 L307 315
+           C337 280 292 235 256 270Z"
+        fill="url(#purple)"/>
+
+  <path d="M215 305 L240 305 L252 285
+           L268 330 L282 300 L300 305"
+        fill="none" stroke="#ffffff"
+        stroke-width="7" stroke-linecap="round"
+        stroke-linejoin="round"/>
+
+  <text x="256" y="425"
+        font-size="43"
+        font-family="Georgia,serif"
+        font-weight="bold"
+        text-anchor="middle"
+        fill="#57008e">Aura Vitality</text>
+
+</svg>

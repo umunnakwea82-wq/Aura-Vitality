@@ -1,0 +1,1039 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+
+<meta name="theme-color" content="#6f08a8">
+<link rel="manifest" href="./manifest.json">
+<link rel="icon" href="./icons/icon.svg" type="image/svg+xml">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="color-scheme" content="light">
+<title>Aura Vitality — Premium Prototype</title>
+<style>
+:root{color-scheme:light;--ink:#292238;--muted:#837b90;--plum:#71558f;--deep:#4d3868;--lav:#eee6f7;--paper:#faf8fc;--line:#eee9f2;--sage:#e8eee5;--rose:#f7e9ef;--gold:#f4eadb}
+*{box-sizing:border-box}body{margin:0;background:var(--paper);color:var(--ink);font-family:Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;padding-bottom:90px}
+button{font:inherit;border:0;cursor:pointer}.shell{max-width:1180px;margin:auto;padding:0 24px}.top{height:78px;display:flex;align-items:center;justify-content:space-between}.brand{font:600 25px Georgia,serif;letter-spacing:-1px;color:var(--deep)}.brand em{font-style:normal;color:#ad91c3}.top-right{display:flex;align-items:center;gap:14px}.date{font-size:12px;color:var(--muted)}.avatar{width:40px;height:40px;border-radius:50%;display:grid;place-items:center;background:#e8def1;color:var(--deep);font-weight:750;border:2px solid white;box-shadow:0 3px 12px #4d386818}
+.layout{display:grid;grid-template-columns:220px 1fr;gap:28px}.side{padding:18px 12px;background:#fff;border:1px solid var(--line);border-radius:26px;height:fit-content;position:sticky;top:18px;box-shadow:0 12px 35px #4430520a}.side-label{font-size:9px;letter-spacing:2px;font-weight:800;color:#a49aaa;padding:10px 13px 16px}.nav{width:100%;display:flex;align-items:center;gap:13px;text-align:left;padding:13px 14px;margin:3px 0;border-radius:15px;background:transparent;color:#82798d;font-size:13px;font-weight:650}.nav span{font-size:18px;width:22px;text-align:center}.nav.active{background:#f0e9f7;color:var(--deep)}.side-note{margin:28px 5px 4px;padding:16px;border-radius:18px;background:linear-gradient(145deg,#f4eef9,#fbf8fd)}.side-note b{font:500 16px Georgia,serif;color:var(--deep)}.side-note p{font-size:10px;line-height:1.6;color:var(--muted);margin:7px 0 0}
+.content{min-width:0}.welcome{position:relative;overflow:hidden;display:grid;grid-template-columns:1.15fr .85fr;min-height:265px;border-radius:30px;background:linear-gradient(112deg,#eee5f7 0%,#f7f0f8 58%,#f5e8ed 100%);border:1px solid white;box-shadow:0 18px 45px #49345d12;padding:34px 38px;margin:3px 0 25px}.welcome:after{content:"";position:absolute;width:270px;height:270px;border-radius:50%;background:#ffffff50;right:13%;top:-155px}.eyebrow{font-size:9px;letter-spacing:2px;font-weight:850;color:#937da7}.welcome h1{font:500 clamp(34px,4vw,48px)/1.08 Georgia,serif;letter-spacing:-1.5px;color:#382b49;margin:13px 0 12px}.welcome p{font-size:13px;line-height:1.75;color:#776b83;max-width:390px;margin:0}.welcome-actions{display:flex;gap:10px;margin-top:22px;flex-wrap:wrap}.primary{padding:12px 17px;border-radius:13px;background:var(--deep);color:white;font-size:11px;font-weight:750;box-shadow:0 7px 16px #4d38682a}.ghost{padding:11px 16px;border-radius:13px;background:#ffffffa8;color:var(--deep);font-size:11px;font-weight:750;border:1px solid #fff}.art{position:relative;display:flex;align-items:center;justify-content:center;min-height:190px}.art .halo{position:absolute;width:190px;height:190px;border-radius:50%;background:#fff9;border:1px solid #fff;box-shadow:0 10px 35px #74588b16}.art svg{position:relative;width:min(100%,240px);height:220px;filter:drop-shadow(0 10px 12px #60486a18)}
+.section-head{display:flex;align-items:end;justify-content:space-between;margin:24px 2px 14px}.section-head h2{font:500 24px Georgia,serif;color:#49385c;margin:5px 0 0}.section-head a{font-size:11px;color:#806b99;text-decoration:none;font-weight:750}.metrics{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}.metric{background:#fff;border:1px solid var(--line);border-radius:20px;padding:17px 16px;box-shadow:0 8px 24px #44305208;min-height:125px}.metric-top{display:flex;align-items:center;justify-content:space-between}.metric-icon{width:34px;height:34px;border-radius:12px;display:grid;place-items:center;background:var(--lav);color:var(--deep);font-size:17px}.metric:nth-child(2) .metric-icon{background:var(--rose)}.metric:nth-child(3) .metric-icon{background:var(--sage)}.metric:nth-child(4) .metric-icon{background:var(--gold)}.metric small{font-size:10px;color:var(--muted);font-weight:650}.metric strong{display:block;font:500 27px Georgia,serif;color:#473657;margin:13px 0 4px}.metric .sub{font-size:9px;color:#9b93a3}.metric button{float:right;background:transparent;color:#8b77a0;font-size:18px;padding:0}
+.lower{display:grid;grid-template-columns:1.15fr .85fr;gap:14px;margin-top:15px}.panel{background:white;border:1px solid var(--line);border-radius:23px;padding:20px;box-shadow:0 8px 24px #44305208}.panel h3{font:500 19px Georgia,serif;color:#49385c;margin:0}.panel .desc{font-size:10px;color:var(--muted);margin:6px 0 16px}.quick-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}.quick{display:flex;align-items:center;gap:11px;text-align:left;padding:13px;border-radius:16px;background:#faf8fc;border:1px solid #f0ebf4;color:var(--ink)}.quick .qicon{width:36px;height:36px;display:grid;place-items:center;border-radius:12px;background:#eee6f7;color:#6c5488;font-size:18px}.quick b{display:block;font-size:11px}.quick small{display:block;color:var(--muted);font-size:9px;margin-top:3px}.water-head{display:flex;justify-content:space-between;align-items:center}.water-num{font:500 30px Georgia,serif;color:#49385c;margin:15px 0 3px}.water-num small{font:600 10px system-ui;color:var(--muted)}.track{height:8px;background:#eeeaf2;border-radius:10px;overflow:hidden;margin:12px 0}.track i{display:block;width:56%;height:100%;background:linear-gradient(90deg,#8f78aa,#c4a9d5);border-radius:10px}.water-actions{display:flex;gap:8px;margin-top:15px}.water-actions button{flex:1;border-radius:11px;padding:10px 6px;background:#f1ebf7;color:#624b7b;font-size:10px;font-weight:750}.learn-strip{display:grid;grid-template-columns:1fr auto;align-items:center;gap:16px;margin-top:15px;padding:19px 21px;border-radius:22px;background:linear-gradient(110deg,#e9eee4,#f6f5ee);border:1px solid white}.learn-strip h3{font:500 19px Georgia,serif;color:#465343;margin:5px 0}.learn-strip p{font-size:10px;line-height:1.6;color:#778071;margin:0}.learn-strip button{background:#53694f;color:white;padding:11px 15px;border-radius:12px;font-size:10px;font-weight:750}
+.bottom{display:none}.toast{position:fixed;left:50%;bottom:24px;transform:translate(-50%,20px);background:#3e3150;color:white;padding:12px 17px;border-radius:13px;font-size:12px;opacity:0;pointer-events:none;transition:.25s;box-shadow:0 10px 30px #0002}.toast.show{opacity:1;transform:translate(-50%,0)}
+.modal-back{position:fixed;inset:0;background:#21172d66;display:none;align-items:center;justify-content:center;padding:20px;z-index:10}.modal-back.show{display:flex}.modal{width:min(100%,390px);background:white;border-radius:24px;padding:24px;box-shadow:0 25px 80px #20152d44}.modal h3{font:500 24px Georgia,serif;color:var(--deep);margin:0 0 8px}.modal p{font-size:12px;color:var(--muted);line-height:1.6}.modal label{font-size:10px;font-weight:750;color:#6e617c}.modal input{width:100%;padding:12px;border:1px solid var(--line);border-radius:12px;margin:7px 0 16px;font:inherit}.modal-row{display:flex;gap:9px}.modal-row button{flex:1;padding:12px;border-radius:12px;font-size:11px;font-weight:750}.cancel{background:#f2eef5;color:#6e617c}.save{background:var(--deep);color:white}
+
+/* Animated opening and sign-in flow */
+#appShell{opacity:0;visibility:hidden;transition:opacity .55s ease}#appShell.unlocked{opacity:1;visibility:visible}
+.gate{position:fixed;inset:0;z-index:50;display:grid;place-items:center;overflow:hidden;background:radial-gradient(circle at 50% 38%,#fff 0,#f8f2fb 43%,#eee5f4 100%);transition:opacity .65s ease,visibility .65s ease}
+.gate.hidden{opacity:0;visibility:hidden;pointer-events:none}.gate-orb{position:absolute;border:1px solid #cdbbdc66;border-radius:50%;animation:orbit 13s linear infinite}.gate-orb.one{width:360px;height:360px}.gate-orb.two{width:500px;height:500px;animation-duration:21s;animation-direction:reverse}.gate-orb:before{content:"";position:absolute;width:13px;height:13px;border-radius:50%;background:#b99acb;top:12%;left:17%;box-shadow:0 0 22px #b99acb}.gate-content{position:relative;z-index:1;width:min(92vw,410px);text-align:center;padding:35px 28px;animation:rise .9s both}.gate-mark{width:82px;height:82px;margin:0 auto 22px;border-radius:28px;background:linear-gradient(145deg,#81659b,#c6afd4);display:grid;place-items:center;color:white;font:500 42px Georgia,serif;box-shadow:0 15px 38px #72558d38;animation:breathe 2.8s ease-in-out infinite}.gate-brand{font:500 34px Georgia,serif;color:#4d3868;letter-spacing:-1.2px}.gate-brand em{font-style:normal;color:#a88abb}.gate-kicker{font-size:9px;letter-spacing:3px;font-weight:800;color:#9b85ad;margin:13px 0 25px}.gate h1{font:500 35px/1.12 Georgia,serif;color:#443451;margin:0 0 12px}.gate-copy{font-size:12px;line-height:1.8;color:#84788e;margin:0 auto 25px;max-width:300px}.gate-btn{width:100%;padding:15px;border-radius:15px;background:#4d3868;color:white;font-size:12px;font-weight:750;box-shadow:0 10px 25px #4d38682b;transition:transform .2s,box-shadow .2s}.gate-btn:hover{transform:translateY(-2px);box-shadow:0 14px 28px #4d38683a}.gate-secondary{margin-top:11px;background:#ffffffb8;border:1px solid #fff;color:#5d486e;box-shadow:none}.gate-form{display:none;text-align:left;margin-top:22px}.gate-form.show{display:block;animation:rise .4s both}.gate-form label{display:block;font-size:10px;font-weight:750;color:#6e617c;margin:12px 0 6px}.gate-form input{width:100%;padding:14px;border:1px solid #e7dfed;border-radius:13px;background:#fff;font:inherit;font-size:12px;outline:none}.gate-form input:focus{border-color:#a88abb;box-shadow:0 0 0 3px #a88abb22}.gate-form .gate-btn{margin-top:18px}.gate-back{background:none;color:#806b99;font-size:11px;margin-top:14px}.gate-status{font-size:10px;color:#806b99;min-height:15px;margin-top:10px;text-align:center}
+@keyframes orbit{to{transform:rotate(360deg)}}@keyframes breathe{0%,100%{transform:scale(1);box-shadow:0 15px 38px #72558d38}50%{transform:scale(1.07);box-shadow:0 18px 48px #72558d55}}@keyframes rise{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:translateY(0)}}
+.welcome,.metric,.panel,.learn-strip{animation:rise .65s both}.metric:nth-child(2){animation-delay:.08s}.metric:nth-child(3){animation-delay:.16s}.metric:nth-child(4){animation-delay:.24s}.art svg{animation:floatHuman 4.5s ease-in-out infinite;transform-origin:50% 80%}@keyframes floatHuman{0%,100%{transform:translateY(0) rotate(-1deg)}50%{transform:translateY(-8px) rotate(1deg)}}
+
+/* Separate navigation screens and brighter light palette */
+
+html,body{background:#fff!important;color:#332a3d!important;color-scheme:light!important}
+body *{color-scheme:light}
+
+.home-welcome{min-height:330px;margin-bottom:20px}
+.home-clock{display:flex;align-items:center;gap:12px;padding:9px 14px;border-radius:14px;background:#f5f0f8;border:1px solid #eee7f3;color:#756583}
+.home-clock strong{font:500 19px Georgia,serif;color:#4d3868;letter-spacing:.3px}
+.home-clock span{font-size:10px;letter-spacing:1px;font-weight:750}
+.mental-panel{margin:15px 0;background:linear-gradient(120deg,#fff 0%,#fcf9fe 60%,#f5f8f1 100%)}
+.mental-heading{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.mental-heading h3{margin:7px 0 0}
+.mental-heading .desc{margin-bottom:12px}
+.mental-symbol{width:48px;height:48px;flex:0 0 48px;display:grid;place-items:center;border-radius:17px;background:#eee6f7;color:#806a96;font-size:23px}
+.mood-options{display:flex;flex-wrap:wrap;gap:9px;margin:8px 0 15px}
+.mood-choice{display:flex;align-items:center;gap:7px;padding:11px 14px;border-radius:13px;background:#fff;border:1px solid #eee8f2;color:#665873;font-size:11px;font-weight:700;transition:.2s}
+.mood-choice span{font-size:16px}
+.mood-choice.selected{background:#eee7f5;border-color:#bba8ca;color:#4d3868;box-shadow:0 0 0 2px #eee7f5}
+.mental-footer{display:flex;justify-content:space-between;align-items:center;gap:12px;border-top:1px solid #eee8f2;padding-top:13px}
+.mental-footer span{font-size:10px;color:#93889b}
+.mental-footer button{background:transparent;color:#806b99;font-size:10px;font-weight:800}
+.progress-highlights{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:14px 0}
+.progress-stat{min-height:145px}
+.stat-icon{display:grid;place-items:center;width:34px;height:34px;border-radius:12px;background:#f0e9f7;color:#765b91;font-size:18px;margin-bottom:13px}
+.progress-stat small{display:block;font-size:8px;letter-spacing:1px;color:#9a8fa2;font-weight:800}
+.progress-stat strong{display:block;font:500 23px Georgia,serif;color:#49385c;margin:8px 0 4px}
+.progress-stat p{font-size:9px;color:#93899a;margin:0}
+.weekly-panel{margin-top:14px}
+.week-days{display:grid;grid-template-columns:repeat(7,1fr);gap:8px;margin:20px 0 10px}
+.week-days div{display:grid;justify-items:center;gap:8px;color:#93899a;font-size:9px;font-weight:750}
+.week-days i{width:100%;max-width:38px;height:8px;border-radius:20px;background:#eee9f2}
+.week-days div:first-child i{background:#b8a3ca}
+.week-caption{font-size:9px;color:#93899a;margin:12px 0 0}
+
+.thought-card{padding:28px 32px;border-radius:25px;background:linear-gradient(120deg,#f2edf8 0%,#fff9fc 58%,#f1f6ed 100%);border:1px solid #eee7f3;box-shadow:0 12px 30px #44305208}
+.thought-top{display:flex;align-items:center;justify-content:space-between}
+.thought-spark{font-size:24px;color:#a88abb;animation:breathe 3s ease-in-out infinite}
+.thought-card blockquote{margin:17px 0 10px;max-width:720px;font:500 clamp(22px,3vw,30px)/1.35 Georgia,serif;letter-spacing:-.4px;color:#49385c}
+.thought-card p{font-size:12px;line-height:1.8;color:#81778a;margin:0;max-width:650px}
+.thought-foot{margin-top:20px;font-size:8px;letter-spacing:1.8px;font-weight:800;color:#a18eac}
+.page-view{display:none;min-width:0}.page-view.active{display:block;animation:pageIn .48s ease both}@keyframes pageIn{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:translateY(0)}}
+.page-intro{padding:30px 32px;margin:4px 0 20px;border-radius:26px;background:linear-gradient(120deg,#f5effb,#fff9fc 58%,#f1f7ef);border:1px solid #f0eaf4}.page-intro h1{font:500 clamp(30px,4vw,42px)/1.1 Georgia,serif;color:#463451;margin:10px 0}.page-intro p{font-size:12px;line-height:1.7;color:#81778a;margin:0;max-width:560px}.wellness-metrics{margin-bottom:16px}.wellness-grid{display:grid;grid-template-columns:.9fr 1.1fr;gap:14px}.learn-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:15px}.learn-card{display:grid;grid-template-columns:115px 1fr;gap:15px;padding:14px;background:#fff;border:1px solid #eee8f2;border-radius:21px;box-shadow:0 8px 24px #44305208}.learn-art{min-height:155px;border-radius:16px;display:grid;place-items:center;font-size:43px}.learn-art.lilac{background:linear-gradient(145deg,#eee5f7,#faf6fd)}.learn-art.rose{background:linear-gradient(145deg,#f8e9ef,#fff8fa)}.learn-art.sage{background:linear-gradient(145deg,#e9f0e5,#f8fbf6)}.learn-art.gold{background:linear-gradient(145deg,#f6efdf,#fffaf0)}.learn-copy{padding:5px 2px}.learn-copy span{font-size:8px;letter-spacing:1px;font-weight:800;color:#9a88a7}.learn-copy h2{font:500 19px Georgia,serif;color:#49385c;margin:9px 0}.learn-copy p{font-size:10px;line-height:1.65;color:#81788a;margin:0 0 12px}.learn-copy button{background:#eee7f5;color:#604a78;border-radius:10px;padding:9px 12px;font-size:10px;font-weight:750}.progress-panel{max-width:600px}.progress-note{max-width:600px;margin-top:14px}.progress-note p{line-height:1.7}.modal.lesson-modal{width:min(100%,480px)}.lesson-body{font-size:13px!important;line-height:1.8!important;color:#62586c!important}
+.side,.panel,.metric,.learn-card{background-color:#fff!important;color:#332a3d}
+.top,.shell,.layout,.content{background:transparent!important}
+.modal,.modal input,.gate-form input{background:#fff!important;color:#332a3d!important}
+.nav{color:#82798d}.nav.active{background:#f0e9f7;color:#4d3868}
+@media(max-width:700px){.home-welcome{grid-template-columns:1fr;padding:27px 23px}.home-welcome .art{min-height:155px}.thought-card{padding:23px 21px}}
+
+@media(max-width:700px){.progress-highlights{grid-template-columns:1fr}.mental-footer{align-items:flex-start;flex-direction:column}.home-clock{gap:8px;padding:7px 10px}.home-clock strong{font-size:16px}.page-intro{padding:24px 20px}.wellness-grid,.learn-grid{grid-template-columns:1fr}.learn-card{grid-template-columns:92px 1fr}.learn-art{min-height:140px}.wellness-metrics{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(prefers-reduced-motion:reduce){*,*:before,*:after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}
+
+@media(max-width:850px){.layout{grid-template-columns:1fr}.side{display:none}.metrics{grid-template-columns:repeat(2,1fr)}.bottom{position:fixed;z-index:5;bottom:0;left:0;right:0;display:flex;justify-content:space-around;padding:8px 5px calc(8px + env(safe-area-inset-bottom));background:#ffffffed;backdrop-filter:blur(16px);border-top:1px solid var(--line)}.bottom button{background:transparent;color:#8b8294;font-size:9px;display:grid;gap:4px;justify-items:center;padding:6px 10px}.bottom button span{font-size:19px}.bottom button.active{color:var(--deep)}}
+@media(max-width:560px){.shell{padding:0 14px}.top{height:65px}.date{display:none}.welcome{grid-template-columns:1fr;padding:25px 23px 8px;min-height:0}.welcome h1{font-size:36px}.welcome p{font-size:12px}.art{min-height:150px}.art .halo{width:135px;height:135px}.art svg{height:165px;width:190px}.section-head h2{font-size:21px}.metric{padding:14px;min-height:115px}.metric strong{font-size:24px}.lower{grid-template-columns:1fr}.panel{padding:18px}.learn-strip{padding:16px}.learn-strip h3{font-size:17px}}
+
+/* FINAL LIGHT-ONLY OVERRIDE — no dark theme */
+:root, html { color-scheme: light !important; background: #ffffff !important; }
+html, body, body#app, #appShell, .shell, .layout, .content,
+.page-view, .page-view.active, main, section, article {
+  color-scheme: light !important;
+}
+html, body { background: #ffffff !important; color: #332a3d !important; }
+body { background-image: none !important; }
+#appShell, .shell, .layout, .content, .page-view {
+  background-color: transparent !important;
+}
+.side, .panel, .metric, .learn-card, .modal, .thought-card,
+.weekly-panel, .progress-panel, .progress-note, .progress-stat,
+.mental-panel, .page-intro {
+  background-color: #ffffff !important;
+  color: #332a3d !important;
+}
+.welcome {
+  background: linear-gradient(112deg, #eee5f7 0%, #f7f0f8 58%, #f5e8ed 100%) !important;
+}
+.thought-card {
+  background: linear-gradient(120deg, #f2edf8 0%, #fff9fc 58%, #f1f6ed 100%) !important;
+}
+.page-intro {
+  background: linear-gradient(120deg, #f5effb, #fff9fc 58%, #f1f7ef) !important;
+}
+.mental-panel {
+  background: linear-gradient(120deg, #ffffff, #fcf9fe 60%, #f5f8f1) !important;
+}
+.quick, .mood-choice, .modal input, .gate-form input {
+  background-color: #ffffff !important;
+  color: #332a3d !important;
+}
+.side-note { background: linear-gradient(145deg, #f4eef9, #fbf8fd) !important; }
+.bottom { background: rgba(255,255,255,.96) !important; }
+input, textarea, select { color-scheme: light !important; background-color: #ffffff !important; color: #332a3d !important; }
+
+
+/* HARD LIGHT MODE — including the first screen */
+html, body {
+  background: #ffffff !important;
+  background-color: #ffffff !important;
+  color: #332a3d !important;
+  color-scheme: only light !important;
+  filter: none !important;
+}
+#introGate, .gate, .gate:not(.hidden) {
+  background: #f7f1fa !important;
+  background-color: #f7f1fa !important;
+  background-image: radial-gradient(circle at 50% 38%, #ffffff 0%, #fbf7fd 46%, #eee5f4 100%) !important;
+  color: #332a3d !important;
+  filter: none !important;
+  -webkit-filter: none !important;
+  mix-blend-mode: normal !important;
+}
+.gate h1 { color: #443451 !important; }
+.gate-brand { color: #4d3868 !important; }
+.gate-copy { color: #766b80 !important; }
+.gate-kicker { color: #927ca5 !important; }
+.gate-secondary {
+  background: #ffffff !important;
+  color: #5d486e !important;
+  border: 1px solid #e7ddec !important;
+}
+
+
+/* AURA VITALITY — FORCE LIGHT SURFACES IN MOBILE CHROME */
+:root, html, body, body * { color-scheme: only light !important; }
+html, body, #appShell { background-color: #ffffff !important; color: #332a3d !important; }
+#appShell .welcome, #appShell .home-welcome {
+  background: linear-gradient(112deg, #eee5f7 0%, #f7f0f8 58%, #f5e8ed 100%) !important;
+  background-color: #f3ebf7 !important; color: #382b49 !important;
+}
+#appShell .welcome h1, #appShell .welcome p, #appShell .welcome .eyebrow {
+  color: #382b49 !important;
+}
+#appShell .welcome p { color: #776b83 !important; }
+#appShell .thought-card {
+  background: linear-gradient(120deg, #f2edf8 0%, #fff9fc 58%, #f1f6ed 100%) !important;
+  background-color: #f7f3f9 !important; color: #49385c !important;
+}
+#appShell .thought-card blockquote { color: #49385c !important; }
+#appShell .thought-card p { color: #81778a !important; }
+#appShell .bottom { background: rgba(255,255,255,.98) !important; background-color: #ffffff !important; border-top: 1px solid #eee9f2 !important; }
+#appShell .bottom button { background: transparent !important; color: #81788a !important; }
+#appShell .bottom button.active { color: #4d3868 !important; }
+#appShell .side, #appShell .panel, #appShell .metric, #appShell .learn-card,
+#appShell .modal, #appShell .page-intro, #appShell .mental-panel {
+  background-color: #ffffff !important; color: #332a3d !important;
+}
+#appShell .page-intro { background: linear-gradient(120deg,#f5effb,#fff9fc 58%,#f1f7ef) !important; }
+#appShell .side-note { background: linear-gradient(145deg,#f4eef9,#fbf8fd) !important; }
+#appShell input, #appShell textarea, #appShell select { background-color:#ffffff !important; color:#332a3d !important; }
+
+
+/* AURA VITALITY BRAND PALETTE — inspired by the user's original logo */
+:root {
+  color-scheme: only light !important;
+  --ink: #30213d;
+  --muted: #786b83;
+  --plum: #6f08a8;
+  --deep: #4b087b;
+  --lav: #f1e5fb;
+  --paper: #fffefe;
+  --line: #eadcf3;
+  --sage: #eaf5e3;
+  --rose: #f7eafb;
+  --gold: #f7f0df;
+}
+html, body { background:#fffefe !important; color:#30213d !important; }
+.brand, .gate-brand { color:#4b087b !important; }
+.brand em, .gate-brand em { color:#a43bd0 !important; }
+.avatar {
+  background:linear-gradient(145deg,#f0e2fb,#fff) !important;
+  color:#65009c !important;
+  border-color:#fff !important;
+}
+.nav.active, .bottom button.active {
+  background-color:#f1e5fb !important;
+  color:#65009c !important;
+}
+.nav.active span, .bottom button.active span { color:#7600ad !important; }
+.welcome, #appShell .welcome, #appShell .home-welcome {
+  background:linear-gradient(118deg,#f1e4fb 0%,#fffaff 53%,#eef7e9 100%) !important;
+  border:1px solid #eadcf4 !important;
+}
+.welcome h1, .welcome .eyebrow { color:#4b087b !important; }
+.welcome p { color:#74677e !important; }
+.primary, .gate-btn:not(.gate-secondary), .save {
+  background:linear-gradient(135deg,#65009c,#8a18bd) !important;
+  color:#fff !important;
+  box-shadow:0 8px 20px #65009c26 !important;
+}
+.ghost, .gate-secondary {
+  background:#fff !important;
+  color:#5b1682 !important;
+  border:1px solid #e5d3f0 !important;
+}
+.section-head h2, .panel h3, .metric strong, .water-num,
+.progress-stat strong, .thought-card blockquote {
+  color:#4b087b !important;
+}
+.eyebrow, .side-label, .learn-copy span, .thought-foot {
+  color:#8a56a4 !important;
+}
+.thought-card {
+  background:linear-gradient(118deg,#f2e8fb 0%,#fffaff 55%,#eef7e9 100%) !important;
+  border:1px solid #e8d9f1 !important;
+}
+.metric-icon, .quick .qicon, .mental-symbol, .stat-icon {
+  background:#f0e3fb !important;
+  color:#7100a8 !important;
+}
+.metric:nth-child(3) .metric-icon, .learn-art.sage {
+  background:linear-gradient(145deg,#e3f2d9,#f7fbf3) !important;
+  color:#287a22 !important;
+}
+.metric:nth-child(4) .metric-icon, .learn-art.gold {
+  background:linear-gradient(145deg,#f7f0df,#fffaf0) !important;
+}
+.track i {
+  background:linear-gradient(90deg,#6900a5 0%,#a52bd0 65%,#78bd22 100%) !important;
+}
+.water-actions button, .learn-copy button, .mood-choice.selected {
+  background:#f1e5fb !important;
+  color:#5b087f !important;
+  border-color:#d9bde9 !important;
+}
+.learn-strip {
+  background:linear-gradient(110deg,#eaf4e4,#f8f5e9) !important;
+  border-color:#e0ecd9 !important;
+}
+.learn-strip h3 { color:#35652b !important; }
+.learn-strip button {
+  background:linear-gradient(135deg,#267c27,#459d32) !important;
+  color:#fff !important;
+}
+.side-note {
+  background:linear-gradient(145deg,#f2e8fb,#fffaff) !important;
+}
+.side-note b { color:#4b087b !important; }
+.home-clock {
+  background:#f4eafb !important;
+  border-color:#e8d9f1 !important;
+}
+.home-clock strong { color:#65009c !important; }
+.bottom {
+  background:rgba(255,255,255,.98) !important;
+  border-top:1px solid #eadcf3 !important;
+}
+.bottom button.active { background:transparent !important; color:#65009c !important; }
+.gate {
+  background:radial-gradient(circle at 50% 38%,#fff 0%,#fbf6ff 48%,#eee1f8 100%) !important;
+}
+.gate-mark {
+  background:linear-gradient(145deg,#65009c,#a52bd0) !important;
+  box-shadow:0 15px 38px #65009c30 !important;
+}
+.gate h1 { color:#4b087b !important; }
+.gate-kicker, .gate-back, .gate-status { color:#8751a0 !important; }
+.gate-orb { border-color:#cda9e4aa !important; }
+.gate-orb:before { background:#a52bd0 !important; box-shadow:0 0 22px #a52bd066 !important; }
+.panel, .metric, .learn-card, .modal, .side {
+  border-color:#eadcf3 !important;
+}
+input, textarea, select {
+  border-color:#e6d6ef !important;
+  accent-color:#7100a8;
+}
+
+
+/* Integration utility: hide auth-gated views and compatibility fields until needed. */
+.hidden { display:none !important; }
+#authSection.hidden { display:none !important; }
+#dashboard.hidden { display:none !important; }
+#bottomNav.hidden { display:none !important; }
+</style>
+
+
+</head>
+<body>
+
+<div class="gate" id="authSection" style="background:#f7f1fa !important;color:#332a3d !important;">
+  <div class="gate-orb one"></div><div class="gate-orb two"></div>
+  <div class="gate-content">
+    <div class="gate-mark">a</div><div class="gate-brand">aura <em>vitality</em></div>
+    <div class="gate-kicker">YOUR PERSONAL WELLNESS SPACE</div>
+    <div id="introPanel"><h1>Wellness begins with a moment for you.</h1><p class="gate-copy">A calmer, more beautiful way to understand your body and care for your everyday wellbeing.</p><button class="gate-btn" onclick="showLogin('login')">Get started&nbsp; →</button><button class="gate-btn gate-secondary" onclick="showLogin('signup')">Create an account</button></div>
+    <form class="gate-form" id="authForm">
+      <h1 id="loginHeading">Welcome back.</h1>
+      <p class="gate-copy" id="loginCopy">Sign in to continue to your wellness space.</p>
+      <div id="signupFields" class="hidden">
+        <label for="fullName">Full name</label>
+        <input id="fullName" type="text" autocomplete="name" placeholder="Your full name">
+        <label for="username">Username</label>
+        <input id="username" type="text" autocomplete="username" placeholder="Choose a username">
+      </div>
+      <label for="email">Email address</label>
+      <input id="email" type="email" autocomplete="email" placeholder="you@example.com" required>
+      <label for="password">Password</label>
+      <input id="password" type="password" autocomplete="current-password" placeholder="Enter your password" minlength="6" required>
+      <button class="gate-btn" type="submit" id="authButton">Sign in →</button>
+      <button class="gate-back" type="button" onclick="backToIntro()">← Back</button>
+      <div class="gate-status" id="authMessage" aria-live="polite"></div>
+      <div class="hidden">
+        <button type="button" id="loginTab">Login</button>
+        <button type="button" id="signupTab">Signup</button>
+      </div>
+    </form>
+    <div class="gate-kicker" style="margin:23px 0 0">SMALL STEPS. GENTLE PROGRESS.</div>
+  </div>
+</div>
+<div class="shell hidden" id="dashboard">
+<header class="top"><div class="brand">aura <em>vitality</em></div><div class="top-right"><div class="date home-clock"><span id="homeDate">TODAY</span><strong id="homeTime">--:--</strong></div><button class="avatar" type="button" onclick="showPage('profile')" aria-label="Open profile">A</button><button id="logoutBtn" class="ghost" type="button" style="padding:9px 13px">Log out</button></div></header>
+<div class="layout">
+<aside class="side"><div class="side-label">YOUR SPACE</div>
+<button class="nav active" data-nav="home"><span>⌂</span>Overview</button><button class="nav" data-nav="wellness"><span>♡</span>Wellness</button><button class="nav" data-nav="learn"><span>✧</span>Learn & discover</button><button class="nav" data-nav="progress"><span>◷</span>Your progress</button><button class="nav" data-nav="profile"><span>○</span>My profile</button>
+<div class="side-note"><b>A little care, every day.</b><p>Your wellbeing journey is made of small moments. Take them one at a time.</p></div></aside>
+<main class="content"><div class="page-view active" data-page-view="home">
+  <section class="welcome home-welcome">
+    <div>
+      <div class="eyebrow">WELCOME TO AURA VITALITY</div>
+      <h1>A softer space<br>to care for you.</h1>
+      <p>Take a breath, settle into the day, and make room for the little things that support your wellbeing.</p>
+      <div class="welcome-actions">
+        <button class="primary" onclick="showPage('Wellness')">Visit my wellness space&nbsp; →</button>
+        <button class="ghost" onclick="showPage('Learn')">Explore & learn</button>
+      </div>
+    </div>
+    <div class="art"><div class="halo"></div>
+      <svg viewBox="0 0 250 230" role="img" aria-label="Illustration of a person relaxing among leaves">
+        <path d="M34 204 Q17 152 48 116 Q57 160 77 181 Q84 139 111 116 Q111 167 91 205" fill="#9cad91" opacity=".75"/>
+        <path d="M215 205 Q233 155 202 113 Q195 160 175 181 Q169 137 142 116 Q142 166 161 205" fill="#a8b99b" opacity=".8"/>
+        <path d="M53 212 Q125 190 197 212" fill="none" stroke="#b9a5c8" stroke-width="2"/>
+        <ellipse cx="125" cy="202" rx="61" ry="13" fill="#d8c9e2"/>
+        <path d="M78 203 Q79 155 101 143 Q125 129 151 143 Q174 157 174 203Z" fill="#8a719f"/>
+        <path d="M96 147 Q88 123 92 96 Q96 58 126 55 Q158 57 162 96 Q166 124 151 148 Q127 165 96 147" fill="#c98f78"/>
+        <path d="M91 103 Q76 58 111 39 Q145 23 163 56 Q176 80 159 108 Q158 81 143 70 Q122 89 91 83Z" fill="#423447"/>
+        <path d="M104 110 Q113 119 124 118 Q137 119 146 109" fill="none" stroke="#8b5c59" stroke-width="2" stroke-linecap="round"/>
+        <path d="M107 96 Q112 92 117 96 M134 96 Q140 92 145 96" fill="none" stroke="#493747" stroke-width="2.5" stroke-linecap="round"/>
+        <path d="M107 151 Q125 165 145 151" fill="none" stroke="#e7c6b9" stroke-width="3" stroke-linecap="round"/>
+        <path d="M79 203 Q85 175 104 163 L125 181 L147 163 Q166 176 173 203" fill="#b5a0c9"/>
+        <path d="M121 180 Q109 163 99 168 Q91 176 103 186 L125 204 L148 184 Q159 171 148 166 Q137 162 121 180Z" fill="#f1dce8"/>
+        <circle cx="181" cy="70" r="5" fill="#c3a9d6"/><circle cx="68" cy="78" r="4" fill="#c3a9d6"/>
+        <path d="M181 47 l3 8 8 3 -8 3 -3 8 -3 -8 -8 -3 8 -3Z" fill="#c3a9d6"/>
+      </svg>
+    </div>
+  </section>
+  <section class="thought-card">
+    <div class="thought-top"><span class="eyebrow">A THOUGHT FOR TODAY</span><span class="thought-spark">✧</span></div>
+    <blockquote>“You do not have to do everything today. Begin with one gentle thing.”</blockquote>
+    <p>Let today be a chance to pause, notice what you need, and take your next step with care.</p>
+    <div class="thought-foot">A LITTLE REMINDER FROM AURA VITALITY</div>
+  </section>
+</div>
+<section class="page-view" data-page-view="wellness">
+  <div class="page-intro"><div class="eyebrow">YOUR HEALTH, IN ONE PLACE</div><h1>Wellness trackers</h1><p>Keep your everyday health readings organised. Add a reading whenever you have one.</p></div>
+  <div class="metrics wellness-metrics">
+    <div class="metric"><div class="metric-top"><span class="metric-icon">♡</span><small>HEART & CIRCULATION</small></div><strong id="displayBP">— / —</strong><div class="sub">Blood pressure · mmHg</div><button onclick="openModal('Blood pressure')">＋</button></div>
+    <div class="metric"><div class="metric-top"><span class="metric-icon">◉</span><small>GLUCOSE</small></div><strong><span id="displayGlucose">—</span> <small id="displayGlucoseUnit">mg/dL</small></strong><div class="sub">Blood glucose</div><button onclick="openModal('Blood glucose')">＋</button></div>
+    <div class="metric"><div class="metric-top"><span class="metric-icon">♥</span><small>PULSE</small></div><strong><span id="displayPulse">—</span> bpm</strong><div class="sub">Pulse / heart rate</div><button onclick="openModal('Pulse rate')">＋</button></div>
+    <div class="metric"><div class="metric-top"><span class="metric-icon">♧</span><small>HYDRATION</small></div><strong id="displayWater">0 ml</strong><div class="sub">Water recorded today</div><button onclick="addWater(250)">＋</button></div>
+  </div>
+  <section class="panel mental-panel">
+    <div class="mental-heading"><div><div class="eyebrow">MIND & EMOTIONAL WELLBEING</div><h3>Mental wellness check-in</h3><p class="desc">Pause for a moment and notice how you are feeling. There is no right or wrong answer.</p></div><span class="mental-symbol">☁</span></div>
+    <div class="mood-options" role="group" aria-label="Choose how you feel">
+      <button class="mood mood-choice" data-mood="Calm" onclick="recordMood('Calm',this)"><span>🌿</span>Calm</button>
+      <button class="mood mood-choice" data-mood="Okay" onclick="recordMood('Okay',this)"><span>☀️</span>Okay</button>
+      <button class="mood mood-choice" data-mood="Tired" onclick="recordMood('Tired',this)"><span>🌙</span>Tired</button>
+      <button class="mood mood-choice" data-mood="Stressed" onclick="recordMood('Stressed',this)"><span>🌧️</span>Stressed</button>
+      <button class="mood mood-choice" data-mood="Hopeful" onclick="recordMood('Hopeful',this)"><span>🌷</span>Hopeful</button>
+    </div>
+    <textarea id="checkinNote" rows="2" placeholder="Optional note about how you feel"></textarea><div class="mental-footer"><span id="moodFeedback">A small pause can help you check in with yourself.</span><button id="checkinButton" type="button">Save today’s check-in</button><div id="checkinMessage" class="gate-status"></div><button onclick="openLesson('A gentle reset','Try this simple pause: relax your shoulders, notice your feet on the floor, and take a few comfortable, unforced breaths. Name one thing you need right now. If difficult feelings persist or affect daily life, consider talking with a trusted adult or qualified health professional.')">A gentle reset →</button></div>
+  </section>
+  <div class="wellness-grid"><section class="panel"><div class="water-head"><h3>Hydration rhythm</h3><span>💧</span></div><p class="desc">A gentle reminder to sip throughout the day.</p><div class="water-num" id="wellnessWaterNumber">1,125 <small>/ 2,000 ml</small></div><div class="track"><i id="wellnessWaterFill"></i></div><div class="water-actions"><button onclick="addWater(150)">+150 ml</button><button onclick="addWater(250)">+250 ml</button><button onclick="addWater(350)">+350 ml</button></div></section>
+  <section class="panel"><h3>Quick health check-in</h3><p class="desc">Choose a tracker to add a new demo reading.</p><div class="quick-grid"><button class="quick" onclick="openModal('Blood pressure')"><span class="qicon">♡</span><span><b>Blood pressure</b><small>Record a BP reading</small></span></button><button class="quick" onclick="openModal('Blood glucose')"><span class="qicon">◉</span><span><b>Blood glucose</b><small>Record a glucose reading</small></span></button><button class="quick" onclick="openModal('Pulse rate')"><span class="qicon">♥</span><span><b>Pulse rate</b><small>Record your pulse</small></span></button><button class="quick" onclick="openModal('Quick check-in')"><span class="qicon">☁</span><span><b>How are you?</b><small>Personal wellbeing check-in</small></span></button></div></section></div>
+</section>
+<section class="page-view" data-page-view="learn">
+  <div class="page-intro"><div class="eyebrow">THE WELLNESS NOTEBOOK</div><h1>Learn & discover</h1><p>Clear, friendly guides to help you understand your body and build healthy everyday habits.</p></div>
+  <div class="learn-grid">
+    <article class="learn-card"><div class="learn-art lilac">💧</div><div class="learn-copy"><span>EVERYDAY WELLNESS · 3 MIN READ</span><h2>Why hydration matters</h2><p>Learn how water supports temperature regulation, digestion and normal body function.</p><button onclick="openLesson('Why hydration matters','Water helps regulate body temperature, supports digestion and carries nutrients around the body. Your needs vary with activity, weather and health. Sip regularly and use thirst as one helpful cue.')">Read guide →</button></div></article>
+    <article class="learn-card"><div class="learn-art rose">♡</div><div class="learn-copy"><span>HEART HEALTH · 4 MIN READ</span><h2>Understanding blood pressure</h2><p>Discover what the two numbers in a blood pressure reading represent.</p><button onclick="openLesson('Understanding blood pressure','A blood pressure reading has two numbers. Systolic pressure is the pressure when the heart beats; diastolic pressure is the pressure between beats. One reading alone does not tell the whole story. Follow the measurement guidance from a qualified health professional.')">Read guide →</button></div></article>
+    <article class="learn-card"><div class="learn-art sage">◉</div><div class="learn-copy"><span>BODY BASICS · 4 MIN READ</span><h2>What glucose does</h2><p>Explore how the body uses glucose as an important source of energy.</p><button onclick="openLesson('What glucose does','Glucose is a type of sugar that travels in the blood and provides energy to cells. Insulin helps glucose move from the bloodstream into cells. Glucose readings need to be interpreted in context, including timing of meals and clinical guidance.')">Read guide →</button></div></article>
+    <article class="learn-card"><div class="learn-art gold">♥</div><div class="learn-copy"><span>HEART HEALTH · 3 MIN READ</span><h2>Getting to know your pulse</h2><p>Learn what pulse rate measures and why it can change during the day.</p><button onclick="openLesson('Getting to know your pulse','Your pulse reflects the number of times your heart beats in a minute. It can change with movement, rest, emotions, illness and other factors. If a reading concerns you or you feel unwell, seek advice from a qualified health professional.')">Read guide →</button></div></article>
+  </div>
+</section>
+<section class="page-view" data-page-view="progress">
+  <div class="page-intro"><div class="eyebrow">SMALL STEPS COUNT</div><h1>Your progress</h1><p>A simple view of the habits you have recorded in this demo.</p></div>
+  <div class="panel progress-panel"><div class="water-head"><h3>Today's hydration</h3><span>💧</span></div><div class="water-num" id="progressWaterNumber">1,125 <small>/ 2,000 ml</small></div><div class="track"><i id="progressWaterFill"></i></div><p class="desc" id="progressWaterPercent">56% of your demo goal</p><div class="water-actions"><button onclick="addWater(150)">+150 ml</button><button onclick="addWater(250)">+250 ml</button><button onclick="addWater(350)">+350 ml</button></div></div>
+  <div class="progress-highlights">
+    <div class="panel progress-stat"><span class="stat-icon">☁</span><small>MOOD CHECK-INS</small><strong id="moodCount">0</strong><p>Moments of self-awareness</p></div>
+    <div class="panel progress-stat"><span class="stat-icon">💧</span><small>WATER ADDED</small><strong id="waterAdded">1,125 ml</strong><p>Recorded in this demo today</p></div>
+    <div class="panel progress-stat"><span class="stat-icon">✧</span><small>WELLNESS FOCUS</small><strong id="focusStatus">Getting started</strong><p>One small step at a time</p></div>
+  </div>
+  <div class="panel weekly-panel"><div class="water-head"><div><h3>Your weekly rhythm</h3><p class="desc">A gentle space to notice the habits you want to build.</p></div><span>✧</span></div>
+    <div class="week-days">
+      <div><span>M</span><i></i></div><div><span>T</span><i></i></div><div><span>W</span><i></i></div><div><span>T</span><i></i></div><div><span>F</span><i></i></div><div><span>S</span><i></i></div><div><span>S</span><i></i></div>
+    </div>
+    <p class="week-caption">Your weekly view will become more meaningful as you record your own check-ins.</p>
+  </div>
+  <div class="panel progress-note"><h3>A gentle reminder</h3><p class="desc">Progress is not about perfection. Celebrate consistency, rest when you need to, and use health readings as records rather than a judgement of how well you are doing.</p></div>
+</section>
+
+<section class="page-view" data-page-view="profile">
+  <div class="page-intro"><div class="eyebrow">YOUR AURA VITALITY ACCOUNT</div><h1>My profile</h1><p>Your account details and sign-in settings.</p></div>
+  <section class="panel">
+    <div class="metric-icon">○</div>
+    <h3 id="profileName">Your profile</h3>
+    <p class="desc" id="profileEmail">Your email address</p>
+    <button class="ghost" type="button" onclick="logout()">Log out</button>
+  </section>
+</section>
+<div id="healthMessage" class="hidden"></div><input id="systolicBP" class="hidden"><input id="diastolicBP" class="hidden"><input id="glucoseValue" class="hidden"><select id="glucoseUnit" class="hidden"><option value="mg/dL">mg/dL</option><option value="mmol/L">mmol/L</option></select><input id="pulseBpm" class="hidden"><div id="waterMessage" class="hidden"></div><div id="healthDate" class="hidden"></div><div id="currentStreak" class="hidden">0</div><div id="longestStreak" class="hidden">0</div><div id="achievementCount" class="hidden">0</div><div id="progressCurrentStreak" class="hidden">0</div><div id="progressLongestStreak" class="hidden">0</div><div id="progressAchievementCount" class="hidden">0</div><div id="achievementsList" class="hidden"></div><div id="activityList" class="hidden"></div><div id="welcomeTitle" class="hidden"></div><div id="profileNameHidden" class="hidden"></div><div id="profileEmailHidden" class="hidden"></div><button id="profileLogout" class="hidden" type="button">Log out</button><button id="saveHealth" class="hidden" type="button">Save</button></main></div></div>
+<nav class="bottom hidden" id="bottomNav"><button class="active" data-nav="home"><span>⌂</span>Home</button><button data-nav="wellness"><span>♡</span>Wellness</button><button data-nav="learn"><span>✧</span>Learn</button><button data-nav="progress"><span>◷</span>Progress</button><button data-nav="profile"><span>○</span>Profile</button></nav>
+<div class="toast" id="toast"></div>
+
+<div class="modal-back" id="modalBack">
+  <div class="modal">
+    <h3 id="modalTitle">Add a reading</h3>
+    <p id="modalDesc">Your readings are saved to your Aura Vitality account.</p>
+    <div id="modalFields">
+      <label id="modalLabel" for="modalInput">Reading</label>
+      <input id="modalInput" type="number" placeholder="Enter a value">
+    </div>
+    <p id="modalStatus" class="gate-status" aria-live="polite"></p>
+    <div class="modal-row">
+      <button class="cancel" type="button" onclick="closeModal()">Cancel</button>
+      <button class="save" type="button" onclick="saveModalReading()">Save reading</button>
+    </div>
+  </div>
+</div>
+</div>
+
+
+<script>
+
+"use strict";
+
+const SUPABASE_URL = "https://slsbgtpwfbjcirfyenzz.supabase.co";
+const SUPABASE_KEY = "sb_publishable_fnQEjGIr6m5iZuZ98EhFgw_elKdbEdg";
+
+const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+
+const $ = id => document.getElementById(id);
+
+let authMode = "login";
+let selectedMood = "";
+let activeUserId = null;
+let currentHealthLog = null;
+let activeUser = null;
+
+function message(id, text, error = false) {
+  const el = $(id);
+  if (!el) {
+    console[error ? "error" : "log"](text);
+    return;
+  }
+  el.textContent = text;
+  el.className = text ? "message" + (error ? " error" : "") : "";
+}
+
+function safe(v) {
+  return String(v ?? "").replace(/[&<>"']/g, c => ({
+    "&": "&amp;",
+    "<": "&lt;",
+    ">": "&gt;",
+    '"': "&quot;",
+    "'": "&#039;"
+  }[c]));
+}
+
+function todayString() {
+  const d = new Date();
+  return [
+    d.getFullYear(),
+    String(d.getMonth() + 1).padStart(2, "0"),
+    String(d.getDate()).padStart(2, "0")
+  ].join("-");
+}
+
+function showPage(name) {
+  document.querySelectorAll("[data-page-view]").forEach(p =>
+    p.classList.toggle("active", p.dataset.pageView === name)
+  );
+  document.querySelectorAll("[data-nav]").forEach(b =>
+    b.classList.toggle("active", b.dataset.nav === name)
+  );
+  window.scrollTo({ top: 0, behavior: "smooth" });
+}
+
+document.querySelectorAll("[data-nav]").forEach(b =>
+  b.addEventListener("click", () => showPage(b.dataset.nav))
+);
+
+document.querySelectorAll("[data-go]").forEach(b =>
+  b.addEventListener("click", () => showPage(b.dataset.go))
+);
+
+function setAuthMode(mode) {
+  authMode = mode;
+  $("signupFields").classList.toggle("hidden", mode !== "signup");
+  $("authButton").textContent = mode === "signup" ? "Create my account" : "Login";
+  $("loginTab").classList.toggle("inactive", mode !== "login");
+  $("signupTab").classList.toggle("inactive", mode !== "signup");
+  message("authMessage", "");
+}
+
+$("loginTab").addEventListener("click", () => setAuthMode("login"));
+$("signupTab").addEventListener("click", () => setAuthMode("signup"));
+
+$("authForm").addEventListener("submit", async e => {
+  e.preventDefault();
+
+  const btn = $("authButton");
+  const email = $("email").value.trim();
+  const password = $("password").value;
+
+  btn.disabled = true;
+  btn.textContent = "Please wait...";
+  message("authMessage", "");
+
+  try {
+    if (authMode === "signup") {
+      const fullName = $("fullName").value.trim();
+      const username = $("username").value.trim().toLowerCase();
+
+      if (!fullName) throw Error("Please enter your full name.");
+
+      if (!/^[a-z0-9_]{3,30}$/.test(username)) {
+        throw Error("Username must be 3–30 characters using letters, numbers or underscores.");
+      }
+
+      const { data, error } = await db.auth.signUp({
+        email,
+        password,
+        options: {
+          data: { full_name: fullName, username },
+          emailRedirectTo: location.origin + location.pathname
+        }
+      });
+
+      if (error) throw error;
+
+      if (data.session && data.user) {
+        await openDashboard(data.user);
+      } else {
+        message("authMessage", "Your account has been created! Check your email for the confirmation link, then return and log in.");
+      }
+    } else {
+      const { data, error } = await db.auth.signInWithPassword({ email, password });
+
+      if (error) throw error;
+      if (!data.user) throw Error("Login could not be completed.");
+
+      await openDashboard(data.user);
+    }
+  } catch (err) {
+    message("authMessage", err.message || "Something went wrong. Please try again.", true);
+  } finally {
+    btn.disabled = false;
+    btn.textContent = authMode === "signup" ? "Create my account" : "Login";
+  }
+});
+
+async function openDashboard(user) {
+  if (!user) return;
+
+  if (activeUserId === user.id && !$("dashboard").classList.contains("hidden")) return;
+
+  activeUser = user;
+  activeUserId = user.id;
+
+  $("authSection").classList.add("hidden");
+  $("dashboard").classList.remove("hidden");
+  $("logoutBtn").classList.remove("hidden");
+  $("bottomNav").classList.remove("hidden");
+
+  const name = user.user_metadata?.full_name || user.user_metadata?.username || "there";
+
+  if ($("welcomeTitle")) $("welcomeTitle").textContent = `Welcome, ${name}! 🌸`;
+  if ($("profileName")) $("profileName").textContent = name;
+  if ($("profileEmail")) $("profileEmail").textContent = user.email || "—";
+
+  showPage("home");
+
+  await Promise.allSettled([
+    loadDashboard(user.id),
+    loadHealthLog(user.id)
+  ]);
+}
+
+async function loadDashboard(userId) {
+  try {
+    const [s, a, r] = await Promise.all([
+      db.from("streaks").select("current_streak,longest_streak").eq("user_id", userId).maybeSingle(),
+      db.from("user_achievements").select("achievement_id,unlocked_at,achievements(name,description,icon,milestone)").eq("user_id", userId).order("unlocked_at", { ascending: false }),
+      db.from("activities").select("description,created_at").eq("user_id", userId).order("created_at", { ascending: false }).limit(8)
+    ]);
+
+    if (s.error) throw s.error;
+    if (a.error) throw a.error;
+    if (r.error) throw r.error;
+
+    const streak = s.data || {};
+    const achievements = a.data || [];
+    const activities = r.data || [];
+
+    ["currentStreak", "progressCurrentStreak"].forEach(id =>
+      $(id).textContent = streak.current_streak ?? 0
+    );
+
+    ["longestStreak", "progressLongestStreak"].forEach(id =>
+      $(id).textContent = streak.longest_streak ?? 0
+    );
+
+    ["achievementCount", "progressAchievementCount"].forEach(id =>
+      $(id).textContent = achievements.length
+    );
+
+    $("achievementsList").innerHTML = achievements.length
+      ? achievements.map(item => {
+          const x = item.achievements || {};
+          return `<div class="achievement"><div class="achievement-icon">${safe(x.icon || "🏅")}</div><div><strong>${safe(x.name || "Achievement")}</strong><div class="muted">${safe(x.description || "")}</div></div></div>`;
+        }).join("")
+      : '<p class="muted">Your first achievement is waiting for you. Keep taking small steps!</p>';
+
+    $("activityList").innerHTML = activities.length
+      ? activities.map(x => `<div class="activity">✨ ${safe(x.description)}<div class="muted">${new Date(x.created_at).toLocaleString()}</div></div>`).join("")
+      : '<p class="muted">Your recent activity will appear here.</p>';
+
+  } catch (err) {
+    console.error("Dashboard load:", err);
+    $("activityList").textContent = "Some progress information could not load. Please refresh.";
+  }
+}
+
+function renderHealthLog(log) {
+  currentHealthLog = log || null;
+
+  $("healthDate").textContent = "Records for " + new Date().toLocaleDateString();
+
+  $("displayBP").textContent =
+    log && log.systolic_bp != null && log.diastolic_bp != null
+      ? `${log.systolic_bp}/${log.diastolic_bp}` : "—";
+
+  $("displayGlucose").textContent =
+    log && log.glucose_value != null ? log.glucose_value : "—";
+
+  $("displayGlucoseUnit").textContent = log?.glucose_unit || "mg/dL";
+  $("displayPulse").textContent = log && log.pulse_bpm != null ? log.pulse_bpm : "—";
+  $("displayWater").textContent = `${log?.water_ml || 0} ml`;
+  if (typeof updateWaterDisplays === "function") updateWaterDisplays(log?.water_ml || 0);
+
+  $("systolicBP").value = log?.systolic_bp ?? "";
+  $("diastolicBP").value = log?.diastolic_bp ?? "";
+  $("glucoseValue").value = log?.glucose_value ?? "";
+  $("glucoseUnit").value = log?.glucose_unit || "mg/dL";
+  $("pulseBpm").value = log?.pulse_bpm ?? "";
+}
+
+async function loadHealthLog(userId) {
+  message("healthMessage", "");
+
+  const { data, error } = await db
+    .from("daily_health_logs")
+    .select("*")
+    .eq("user_id", userId)
+    .eq("log_date", todayString())
+    .maybeSingle();
+
+  if (error) {
+    console.error("Health log:", error);
+    message("healthMessage", "Could not load today's health records. Please try refreshing.", true);
+    return;
+  }
+
+  renderHealthLog(data);
+}
+
+function optionalNumber(id) {
+  const v = $(id).value.trim();
+  return v === "" ? null : Number(v);
+}
+
+async function saveHealthRecord(waterAmount) {
+  if (!activeUserId) throw Error("Please log in again.");
+
+  const systolic = optionalNumber("systolicBP");
+  const diastolic = optionalNumber("diastolicBP");
+  const glucose = optionalNumber("glucoseValue");
+  const pulse = optionalNumber("pulseBpm");
+
+  if ((systolic === null) !== (diastolic === null)) {
+    throw Error("Enter both blood pressure numbers, or leave both blank.");
+  }
+
+  for (const [name, v] of [
+    ["Blood pressure", systolic],
+    ["Blood pressure", diastolic],
+    ["Blood glucose", glucose],
+    ["Pulse", pulse]
+  ]) {
+    if (v !== null && (!Number.isFinite(v) || v <= 0)) {
+      throw Error(name + " must be a positive number.");
+    }
+  }
+
+  const record = {
+    user_id: activeUserId,
+    log_date: todayString(),
+    systolic_bp: systolic,
+    diastolic_bp: diastolic,
+    glucose_value: glucose,
+    glucose_unit: $("glucoseUnit").value,
+    pulse_bpm: pulse,
+    water_ml: waterAmount ?? currentHealthLog?.water_ml ?? 0
+  };
+
+  const { data, error } = await db
+    .from("daily_health_logs")
+    .upsert(record, { onConflict: "user_id,log_date" })
+    .select()
+    .single();
+
+  if (error) throw error;
+
+  renderHealthLog(data);
+  return data;
+}
+
+const legacySaveHealthButton = $("saveHealth");
+if (legacySaveHealthButton) {
+  legacySaveHealthButton.addEventListener("click", async () => {
+    const b = legacySaveHealthButton;
+    b.disabled = true;
+    try {
+      const has = $("systolicBP").value.trim() || $("diastolicBP").value.trim() ||
+        $("glucoseValue").value.trim() || $("pulseBpm").value.trim();
+      if (!has && !currentHealthLog) throw Error("Enter at least one health reading first.");
+      await saveHealthRecord();
+      message("healthMessage", "Your health readings have been saved.");
+    } catch (err) {
+      message("healthMessage", err.message || "Could not save readings.", true);
+    } finally {
+      b.disabled = false;
+    }
+  });
+}
+
+const legacyAddWaterButton = $("addWater");
+if (legacyAddWaterButton) {
+  legacyAddWaterButton.addEventListener("click", async () => {
+    const b = legacyAddWaterButton;
+    b.disabled = true;
+    try {
+      const total = (Number(currentHealthLog?.water_ml) || 0) + 250;
+      await saveHealthRecord(total);
+      message("waterMessage", "250 ml added. Your recorded total is " + total + " ml.");
+    } catch (err) {
+      message("waterMessage", err.message || "Could not update water intake.", true);
+    } finally {
+      b.disabled = false;
+    }
+  });
+}
+
+document.querySelectorAll(".mood").forEach(b => {
+  b.addEventListener("click", () => {
+    selectedMood = b.dataset.mood;
+
+    document.querySelectorAll(".mood").forEach(x =>
+      x.classList.toggle("selected", x === b)
+    );
+
+    message("checkinMessage", "");
+  });
+});
+
+$("checkinButton").addEventListener("click", async () => {
+  if (!activeUserId) {
+    message("checkinMessage", "Please log in again.", true);
+    return;
+  }
+
+  if (!selectedMood) {
+    message("checkinMessage", "Choose a mood before saving.", true);
+    return;
+  }
+
+  const b = $("checkinButton");
+  b.disabled = true;
+  b.textContent = "Saving...";
+
+  try {
+    const { error } = await db.from("mood_checkins").insert({
+      user_id: activeUserId,
+      mood: selectedMood,
+      note: $("checkinNote").value.trim(),
+      checkin_date: todayString()
+    });
+
+    if (error) throw error;
+
+    message("checkinMessage", "Your check-in has been saved. Thank you for checking in with yourself.");
+
+    $("checkinNote").value = "";
+
+    document.querySelectorAll(".mood").forEach(x =>
+      x.classList.remove("selected")
+    );
+
+    selectedMood = "";
+
+    await loadDashboard(activeUserId);
+
+  } catch (err) {
+    console.error("Mood check-in:", err);
+    message("checkinMessage", "Could not save your check-in. Please check that the mood_checkins table and its columns are set up in Supabase.", true);
+  } finally {
+    b.disabled = false;
+    b.textContent = "Save today's check-in";
+  }
+});
+
+async function logout() {
+  const { error } = await db.auth.signOut();
+
+  if (error) {
+    console.error(error);
+    alert("Could not log out. Please try again.");
+    return;
+  }
+
+  activeUserId = null;
+  activeUser = null;
+  currentHealthLog = null;
+
+  $("dashboard").classList.add("hidden");
+  $("authSection").classList.remove("hidden");
+  $("logoutBtn").classList.add("hidden");
+  $("bottomNav").classList.add("hidden");
+
+  setAuthMode("login");
+  window.scrollTo(0, 0);
+}
+
+$("logoutBtn").addEventListener("click", logout);
+$("profileLogout").addEventListener("click", logout);
+
+async function initialiseApp() {
+  try {
+    const { data, error } = await db.auth.getSession();
+
+    if (error) throw error;
+
+    if (data.session?.user) {
+      await openDashboard(data.session.user);
+    }
+
+  } catch (err) {
+    console.error("Session restore:", err);
+    message("authMessage", "Could not restore your session. Please log in.", true);
+  }
+
+  db.auth.onAuthStateChange((event, session) => {
+    if (event === "SIGNED_IN" && session?.user) {
+      openDashboard(session.user);
+    }
+
+    if (event === "SIGNED_OUT") {
+      activeUserId = null;
+      $("dashboard").classList.add("hidden");
+      $("authSection").classList.remove("hidden");
+      $("logoutBtn").classList.add("hidden");
+      $("bottomNav").classList.add("hidden");
+    }
+  });
+}
+
+initialiseApp();
+
+
+
+function showLogin(mode) {
+  setAuthMode(mode === "signup" ? "signup" : "login");
+  document.getElementById("introPanel").style.display = "none";
+  document.getElementById("authForm").classList.add("show");
+  document.getElementById("loginHeading").textContent = mode === "signup" ? "Create your space." : "Welcome back.";
+  document.getElementById("loginCopy").textContent = mode === "signup"
+    ? "Create your Aura Vitality account to begin."
+    : "Sign in to continue to your wellness space.";
+}
+function backToIntro() {
+  document.getElementById("authForm").classList.remove("show");
+  document.getElementById("introPanel").style.display = "block";
+  message("authMessage", "");
+}
+function updateHomeClock() {
+  const now = new Date();
+  const t = document.getElementById("homeTime");
+  const d = document.getElementById("homeDate");
+  if (t) t.textContent = now.toLocaleTimeString([], {hour:"2-digit", minute:"2-digit"});
+  if (d) d.textContent = now.toLocaleDateString([], {weekday:"long", month:"long", day:"numeric"}).toUpperCase();
+}
+let selectedType = "";
+function openModal(type) {
+  selectedType = type;
+  const fields = document.getElementById("modalFields");
+  document.getElementById("modalTitle").textContent = type;
+  document.getElementById("modalDesc").textContent = "Your reading will be saved to your account.";
+  if (type === "Blood pressure") {
+    fields.innerHTML = '<label for="modalSys">Systolic (top number), mmHg</label><input id="modalSys" type="number" min="1" placeholder="e.g. 120"><label for="modalDia">Diastolic (bottom number), mmHg</label><input id="modalDia" type="number" min="1" placeholder="e.g. 80">';
+  } else if (type === "Blood glucose") {
+    fields.innerHTML = '<label for="modalInput">Glucose reading</label><input id="modalInput" type="number" min="0" step="any" placeholder="Enter reading"><label for="modalUnit">Unit</label><select id="modalUnit"><option value="mg/dL">mg/dL</option><option value="mmol/L">mmol/L</option></select>';
+  } else {
+    fields.innerHTML = '<label for="modalInput">Pulse rate (bpm)</label><input id="modalInput" type="number" min="1" placeholder="Enter beats per minute">';
+  }
+  document.getElementById("modalBack").classList.add("show");
+}
+function closeModal() { document.getElementById("modalBack").classList.remove("show"); }
+async function saveModalReading() {
+  const saveButton = document.querySelector("#modalBack .save");
+  if (saveButton) { saveButton.disabled = true; saveButton.textContent = "Saving…"; }
+  const status = document.getElementById("modalStatus");
+  if (status) status.textContent = "";
+  try {
+    if (selectedType === "Blood pressure") {
+      document.getElementById("systolicBP").value = document.getElementById("modalSys").value;
+      document.getElementById("diastolicBP").value = document.getElementById("modalDia").value;
+    } else if (selectedType === "Blood glucose") {
+      document.getElementById("glucoseValue").value = document.getElementById("modalInput").value;
+      document.getElementById("glucoseUnit").value = document.getElementById("modalUnit").value;
+    } else if (selectedType === "Pulse rate") {
+      document.getElementById("pulseBpm").value = document.getElementById("modalInput").value;
+    } else {
+      return;
+    }
+    const saved = await saveHealthRecord();
+    closeModal();
+    showToast("Your reading has been saved.");
+    console.info("Aura Vitality health reading saved:", saved);
+  } catch (err) {
+    console.error("Health reading save failed:", err);
+    if (status) status.textContent = err.message || "Could not save this reading. Check your connection and database permissions.";
+    showToast(err.message || "Could not save this reading.");
+  } finally {
+    if (saveButton) { saveButton.disabled = false; saveButton.textContent = "Save reading"; }
+  }
+}
+async function addWater(amount) {
+  try {
+    const total = (Number(currentHealthLog?.water_ml) || 0) + amount;
+    await saveHealthRecord(total);
+    updateWaterDisplays(total);
+    showToast(amount + " ml added.");
+  } catch (err) {
+    showToast(err.message || "Could not update water intake.");
+  }
+}
+function updateWaterDisplays(total) {
+  const pct = Math.min(100, Math.round(total / 2000 * 100));
+  ["wellnessWaterMetric", "displayWater", "waterAdded"].forEach(id => {
+    const el = document.getElementById(id);
+    if (el) el.textContent = total.toLocaleString() + " ml";
+  });
+  ["wellnessWaterNumber", "progressWaterNumber"].forEach(id => {
+    const el = document.getElementById(id);
+    if (el) el.innerHTML = total.toLocaleString() + " <small>/ 2,000 ml</small>";
+  });
+  ["wellnessWaterFill", "progressWaterFill"].forEach(id => {
+    const el = document.getElementById(id);
+    if (el) el.style.width = pct + "%";
+  });
+  const percent = document.getElementById("progressWaterPercent");
+  if (percent) percent.textContent = pct + "% of your 2,000 ml reference goal";
+}
+function recordMood(mood, button) {
+  selectedMood = mood;
+  document.querySelectorAll(".mood").forEach(x => x.classList.toggle("selected", x === button));
+  const feedback = document.getElementById("moodFeedback");
+  if (feedback) feedback.textContent = "You selected " + mood.toLowerCase() + ". Save your check-in when you're ready.";
+}
+function openLesson(title, body) {
+  document.getElementById("modalTitle").textContent = title;
+  document.getElementById("modalDesc").textContent = body;
+  document.getElementById("modalFields").innerHTML = "";
+  document.querySelector("#modalBack .modal-row").innerHTML = '<button class="save" type="button" onclick="closeModal()">Close guide</button>';
+  document.getElementById("modalBack").classList.add("show");
+}
+function openProfile() { showPage("profile"); }
+document.getElementById("modalBack").addEventListener("click", e => {
+  if (e.target.id === "modalBack") closeModal();
+});
+window.addEventListener("load", () => {
+  updateHomeClock();
+  setInterval(updateHomeClock, 1000);
+});
+
+</script>
+<script>
+
+if ("serviceWorker" in navigator) {
+  window.addEventListener("load", () => {
+    navigator.serviceWorker.register("./sw.js")
+      .then(() => console.log("Aura Vitality PWA ready"))
+      .catch(error => console.error("PWA error:", error));
+  });
+}
+
+</script>
+</body>
+</html>
